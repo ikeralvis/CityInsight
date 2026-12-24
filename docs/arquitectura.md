@@ -57,6 +57,7 @@ Monorepo con pnpm workspaces.
 | datasets | Importación y capas | HU-12, 14 |
 | dashboard | Indicadores y alertas | HU-13, 14, 17, 18 |
 | citizens | Acceso por enlace y mis avisos | HU-15 |
+| analytics | Evolución, tiempos, zonas y CSV, calculados al consultar | HU-19 a 23 |
 
 Regla: un módulo usa otro solo por su servicio público, nunca consultando sus
 tablas. La excepción es `priority`, que lee avisos para contar parecidos.

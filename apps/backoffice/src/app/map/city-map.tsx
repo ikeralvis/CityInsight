@@ -1,6 +1,6 @@
 'use client';
 
-import type { Dataset, NoiseReading, ReportSummary, TrafficReading } from '@cityinsight/shared';
+import { CELL_LAT, CELL_LNG, type Analytics, type Dataset, type NoiseReading, type ReportSummary, type TrafficReading } from '@cityinsight/shared';
 import type { LayerGroup, Map as LeafletMap } from 'leaflet';
 import { useEffect, useRef, useState } from 'react';
 
@@ -8,7 +8,13 @@ export interface Layers {
   reports: ReportSummary[] | null;
   noise: Dataset<NoiseReading> | null;
   traffic: Dataset<TrafficReading> | null;
+  /** Heat map cells (HU-22). */
+  cells?: Analytics['cells'] | null;
 }
+
+/** One hue, light to dark: how many reports a cell holds relative to the fullest. */
+export const HEAT_COLORS = ['#86b6ef', '#3987e5', '#1c5cab', '#0d366b'];
+export const heatColor = (count: number, max: number) => HEAT_COLORS[Math.min(HEAT_COLORS.length - 1, Math.floor((count / max) * HEAT_COLORS.length))]!;
 
 /** Same thresholds as the legend. */
 export const noiseColor = (db: number) => (db >= 65 ? '#b42318' : db >= 55 ? '#b45309' : '#15603a');
@@ -32,6 +38,7 @@ export function CityMap({
     report: (r: ReportSummary) => string[];
     noise: (n: NoiseReading) => string[];
     traffic: (t: TrafficReading) => string[];
+    cell?: (c: Analytics['cells'][number]) => string[];
   };
 }) {
   const container = useRef<HTMLDivElement>(null);
@@ -61,6 +68,15 @@ export function CityMap({
     const L = leaflet;
     if (!L || !group.current) return;
     group.current.clearLayers();
+    const max = Math.max(...(layers.cells ?? []).map((c) => c.count), 1);
+    for (const c of layers.cells ?? []) {
+      L.rectangle(
+        [[c.lat - CELL_LAT / 2, c.lng - CELL_LNG / 2], [c.lat + CELL_LAT / 2, c.lng + CELL_LNG / 2]],
+        { color: '#ffffff', weight: 1, fillColor: heatColor(c.count, max), fillOpacity: 0.75 },
+      )
+        .bindPopup(() => popup(describeRef.current.cell?.(c) ?? []))
+        .addTo(group.current);
+    }
     for (const f of layers.traffic?.features ?? []) {
       if (f.geometry.type !== 'Polygon') continue;
       const color = trafficColor(f.properties.occupancy);

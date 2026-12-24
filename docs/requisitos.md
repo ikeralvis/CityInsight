@@ -123,6 +123,10 @@ Pedido al revisar el panel:
 | RF-19 | Estado de cada indicador: normal, atención o crítico |
 | RF-16 | Acceso opcional del ciudadano, sin contraseña, para ver sus avisos (ADR 0013) |
 | RF-17 | Página pública con las actuaciones que el gestor decide publicar (ADR 0012) |
+| RF-20 | Evolución semanal y reparto por categoría y estado, comparados con el periodo anterior |
+| RF-21 | Tiempos de revisión y resolución, y avisos abiertos sin cambios |
+| RF-22 | Mapa de calor de avisos junto a ruido y tráfico |
+| RF-23 | Informe del periodo: impresión y CSV sin datos personales |
 | RNF-11 | Accesibilidad WCAG 2.2 AA en todas las pantallas, públicas y privadas |
 | RNF-12 | El portal público se adapta a móvil, tableta y escritorio y se entiende sin instrucciones |
 | RNF-13 | El color se configura por ayuntamiento (ADR 0010) |

@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { AnalyticsModule } from './analytics/analytics.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { CitizensModule } from './citizens/citizens.module.js';
 import { DashboardModule } from './dashboard/dashboard.module.js';
@@ -23,6 +24,7 @@ const ONE_HOUR_MS = 60 * 60 * 1000;
     MailModule,
     UsersModule,
     DashboardModule,
+    AnalyticsModule,
     DatasetsModule,
   ],
 })

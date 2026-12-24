@@ -174,6 +174,33 @@ Requisitos: RF-16
 - Dado un correo sin avisos, entonces no se envía nada y la respuesta es igual.
 - Solo ve los avisos de su correo, sin saber quién del personal los cambió.
 
+### HU-19 — Ver la evolución
+Como gestor, quiero ver los avisos recibidos y resueltos por semana, para saber
+si mejoramos.
+Requisitos: RF-20
+- Cada cifra del periodo se compara con el periodo anterior de igual duración.
+
+### HU-20 — Ver el reparto
+Como gestor, quiero ver los avisos por categoría y estado, para ver dónde se
+acumulan.
+Requisitos: RF-20
+
+### HU-21 — Ver tiempos y avisos parados
+Como gestor, quiero saber cuánto tardamos y qué lleva más tiempo sin moverse.
+Requisitos: RF-21
+- El tiempo hasta revisar y hasta resolver es la mediana, en días.
+- La lista muestra los avisos abiertos con más días sin cambios.
+
+### HU-22 — Ver zonas calientes
+Como gestor, quiero un mapa de calor junto al ruido y el tráfico.
+Requisitos: RF-22
+- Los avisos del periodo se agrupan en celdas de unos 200 m, sin los descartados.
+
+### HU-23 — Llevarme un informe
+Como gestor, quiero imprimir el periodo o descargarlo en CSV.
+Requisitos: RF-23
+- El CSV no incluye descripciones, fotos ni correos.
+
 ## Origen
 No venían de la entrevista y se aprobaron con las historias: campos del
 trabajador (HU-04), borrar metadatos de las fotos (HU-02), bloqueo por intentos

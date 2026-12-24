@@ -4,7 +4,8 @@ import { cn } from '../cn';
 /** Scrolls sideways on narrow screens instead of squashing columns. */
 export function Table({ className, ...props }: ComponentProps<'table'>) {
   return (
-    <div className="overflow-x-auto rounded-card border border-line bg-surface">
+    // Focusable, so the hidden columns can be reached with the keyboard.
+    <div tabIndex={0} className="overflow-x-auto rounded-card border border-line bg-surface focus-visible:outline-2 focus-visible:outline-primary">
       <table className={cn('w-full min-w-[640px] border-collapse text-left text-sm', className)} {...props} />
     </div>
   );

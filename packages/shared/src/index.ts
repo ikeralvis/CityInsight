@@ -278,3 +278,39 @@ export interface CitizenArea {
   email: string;
   reports: CitizenReport[];
 }
+
+/** Analytics (HU-19 to HU-23). */
+export const ANALYTICS_WEEKS = [4, 12, 26, 52] as const;
+export const STALLED_LIMIT = 10;
+/** Size of a heat map cell in degrees: about 200 m around latitude 43. */
+export const CELL_LAT = 0.0018;
+export const CELL_LNG = 0.00247;
+
+export const analyticsFiltersSchema = z.object({
+  weeks: z.coerce.number().int().min(1).max(104).default(12),
+  categoryId: z.coerce.number().int().positive().optional(),
+});
+export type AnalyticsFilters = z.infer<typeof analyticsFiltersSchema>;
+
+export interface PeriodTotals {
+  received: number;
+  resolved: number;
+  /** Medians; null when nothing happened in the period. */
+  daysToReview: number | null;
+  daysToResolve: number | null;
+}
+
+export interface Analytics {
+  current: PeriodTotals;
+  /** The period of the same length just before. */
+  previous: PeriodTotals;
+  weekly: { start: string; received: number; resolved: number }[];
+  byCategory: { categorySlug: string; count: number; previous: number }[];
+  /** Current status of the reports received in the period. */
+  byStatus: { status: ReportStatus; count: number }[];
+  /** Open reports that have gone longest without a change. */
+  stalled: { id: string; description: string; categorySlug: string; status: ReportStatus; idleDays: number }[];
+  cells: { lat: number; lng: number; count: number }[];
+  /** How many of the period's reports are simulated. */
+  simulated: number;
+}

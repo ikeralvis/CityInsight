@@ -21,6 +21,7 @@ export function AppShell({ user, children }: { user: SessionUser | null; childre
     { href: '/', label: t('home'), visible: !!user && user.role !== 'worker' },
     { href: '/reports', label: t('reports'), visible: !!user && user.role !== 'worker' },
     { href: '/map', label: t('map'), visible: !!user && user.role !== 'worker' },
+    { href: '/analytics', label: t('analytics'), visible: !!user && user.role !== 'worker' },
     { href: '/new', label: t('newReport'), visible: true },
     { href: '/users', label: t('users'), visible: user?.role === 'admin' },
     { href: '/styleguide', label: t('styleguide'), visible: user?.role === 'admin' },
@@ -28,7 +29,7 @@ export function AppShell({ user, children }: { user: SessionUser | null; childre
 
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
-      <aside className="flex flex-col gap-3 border-b border-line bg-subtle p-3 md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 md:overflow-y-auto md:border-r md:border-b-0">
+      <aside className="flex flex-col gap-3 border-b border-line bg-subtle p-3 md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 md:overflow-y-auto md:border-r md:border-b-0 print:hidden">
         <p className="px-3 py-2 font-semibold">
           CityInsight <span className="font-normal text-muted">· {t('demo')}</span>
         </p>
