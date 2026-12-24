@@ -225,7 +225,7 @@ export interface DashboardSummary {
   alerts: CategoryAlert[];
 }
 
-export const DATASET_KEYS = ['noise', 'traffic'] as const;
+export const DATASET_KEYS = ['noise', 'traffic', 'cameras', 'incidents'] as const;
 export type DatasetKey = (typeof DATASET_KEYS)[number];
 
 export interface GeoFeature<P> {
@@ -250,7 +250,22 @@ export interface TrafficReading {
   measuredAt: string;
 }
 
-export interface Dataset<P = NoiseReading | TrafficReading> {
+export interface CameraReading {
+  name: string;
+  road: string | null;
+  /** Still image published by the owner; it is never copied or stored here. */
+  imageUrl: string;
+}
+
+export interface IncidentReading {
+  type: string;
+  cause: string | null;
+  road: string | null;
+  town: string | null;
+  startedAt: string;
+}
+
+export interface Dataset<P = NoiseReading | TrafficReading | CameraReading | IncidentReading> {
   key: DatasetKey;
   sourceUrl: string;
   licence: string;

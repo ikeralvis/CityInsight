@@ -23,6 +23,7 @@ import { useEffect, useState } from 'react';
 import { AppShell } from '../app-shell';
 import { STATUS_TONES } from '../report-status';
 import { useSession } from '../session';
+import { useData } from '../use-data';
 
 const NO_FILTERS = { categoryId: '', status: '', from: '', to: '', sort: 'priority' };
 
@@ -38,9 +39,6 @@ export default function ReportsPage() {
   // Alerts link here with a category already chosen.
   const categoryId = useSearchParams().get('categoryId') ?? '';
   const [filters, setFilters] = useState({ ...NO_FILTERS, categoryId });
-  const [reports, setReports] = useState<ReportSummary[] | null>(null);
-  const [error, setError] = useState<'forbidden' | 'failed' | null>(null);
-
   useEffect(() => {
     fetch('/api/public/categories')
       .then((res) => (res.ok ? (res.json() as Promise<Category[]>) : []))
@@ -48,21 +46,10 @@ export default function ReportsPage() {
       .catch(() => setCategories([]));
   }, []);
 
-  useEffect(() => {
-    const abort = new AbortController();
-    const query = new URLSearchParams(Object.entries(filters).filter(([, value]) => value));
-    fetch(`/api/reports?${query}`, { signal: abort.signal })
-      .then(async (res) => {
-        if (res.status === 401) return router.replace('/login');
-        if (!res.ok) return setError(res.status === 403 ? 'forbidden' : 'failed');
-        setError(null);
-        setReports((await res.json()) as ReportSummary[]);
-      })
-      .catch(() => {
-        if (!abort.signal.aborted) setError('failed');
-      });
-    return () => abort.abort();
-  }, [filters, router]);
+  const query = new URLSearchParams(Object.entries(filters).filter(([, value]) => value));
+  const list = useData<ReportSummary[]>(`/api/reports?${query}`);
+  const reports = list.data;
+  const error = list.error === null ? null : list.error === 403 ? 'forbidden' : 'failed';
 
   // Workers cannot see reports: their home is the form.
   useEffect(() => {

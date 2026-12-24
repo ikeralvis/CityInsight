@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { AuthScreen } from '../app-shell';
+import { clearCache } from '../use-data';
 
 export default function LoginPage() {
   const t = useTranslations('login');
@@ -23,7 +24,10 @@ export default function LoginPage() {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ email: data.get('email'), password: data.get('password') }),
       });
-      if (res.ok) return router.replace('/');
+      if (res.ok) {
+        clearCache();
+        return router.replace('/');
+      }
       setError(res.status === 401 || res.status === 400 ? 'rejected' : res.status === 429 ? 'tooMany' : 'failed');
     } catch {
       setError('failed');

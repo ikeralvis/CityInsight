@@ -28,6 +28,7 @@ import { AppShell } from './app-shell';
 import { Overview } from './overview';
 import { STATUS_TONES } from './report-status';
 import { useSession } from './session';
+import { useData } from './use-data';
 
 const REFRESH_MS = 60_000;
 
@@ -41,34 +42,19 @@ export default function HomePage() {
   const format = useFormatter();
   const router = useRouter();
   const user = useSession();
-  const [summary, setSummary] = useState<DashboardSummary | null>(null);
-  const [reports, setReports] = useState<ReportSummary[]>([]);
-  const [failed, setFailed] = useState(false);
   const [changeFailed, setChangeFailed] = useState(false);
-  const [version, setVersion] = useState(0);
 
   // Workers cannot see reports: their home is the form.
   useEffect(() => {
     if (user?.role === 'worker') router.replace('/new');
   }, [user, router]);
 
-  useEffect(() => {
-    if (!user || user.role === 'worker') return;
-    async function load() {
-      try {
-        const [a, b] = await Promise.all([fetch('/api/dashboard'), fetch('/api/reports')]);
-        if (!a.ok || !b.ok) return setFailed(true);
-        setSummary((await a.json()) as DashboardSummary);
-        setReports((await b.json()) as ReportSummary[]);
-        setFailed(false);
-      } catch {
-        setFailed(true);
-      }
-    }
-    void load();
-    const timer = setInterval(load, REFRESH_MS);
-    return () => clearInterval(timer);
-  }, [user, version]);
+  const allowed = !!user && user.role !== 'worker';
+  const dashboard = useData<DashboardSummary>(allowed ? '/api/dashboard' : null, REFRESH_MS);
+  const list = useData<ReportSummary[]>(allowed ? '/api/reports' : null, REFRESH_MS);
+  const summary = dashboard.data && list.data ? dashboard.data : null;
+  const reports = list.data ?? [];
+  const failed = dashboard.error !== null || list.error !== null;
 
   async function changeAlert(categoryId: number, status: AlertStatus) {
     const res = await fetch(`/api/alerts/${categoryId}/status`, {
@@ -77,7 +63,7 @@ export default function HomePage() {
       body: JSON.stringify({ status }),
     }).catch(() => null);
     setChangeFailed(!res?.ok);
-    setVersion((v) => v + 1);
+    dashboard.reload();
   }
 
   const latest = [...reports].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 5);

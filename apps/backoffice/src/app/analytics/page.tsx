@@ -10,6 +10,7 @@ import { AppShell } from '../app-shell';
 import { CityMap, HEAT_COLORS, heatColor } from '../map/city-map';
 import { STATUS_TONES } from '../report-status';
 import { useSession } from '../session';
+import { useData } from '../use-data';
 import { BarList, WeeklyChart } from './charts';
 
 export default function AnalyticsPage() {
@@ -23,11 +24,7 @@ export default function AnalyticsPage() {
   const [weeks, setWeeks] = useState(12);
   const [categoryId, setCategoryId] = useState('');
   const [categories, setCategories] = useState<Category[]>([]);
-  const [data, setData] = useState<Analytics | null>(null);
-  const [failed, setFailed] = useState(false);
   const [shown, setShown] = useState({ noise: false, traffic: false });
-  const [noise, setNoise] = useState<Dataset<NoiseReading> | null>(null);
-  const [traffic, setTraffic] = useState<Dataset<TrafficReading> | null>(null);
   const query = new URLSearchParams({ weeks: String(weeks), ...(categoryId && { categoryId }) }).toString();
 
   useEffect(() => {
@@ -37,30 +34,12 @@ export default function AnalyticsPage() {
       .catch(() => setCategories([]));
   }, []);
 
-  useEffect(() => {
-    const abort = new AbortController();
-    fetch(`/api/analytics?${query}`, { signal: abort.signal })
-      .then(async (res) => {
-        if (res.status === 401) return router.replace('/login');
-        if (!res.ok) return setFailed(true);
-        setFailed(false);
-        setData((await res.json()) as Analytics);
-      })
-      .catch(() => {
-        if (!abort.signal.aborted) setFailed(true);
-      });
-    return () => abort.abort();
-  }, [query, router]);
-
+  const analytics = useData<Analytics>(`/api/analytics?${query}`);
+  const data = analytics.data;
+  const failed = analytics.error !== null;
   // Open data layers are downloaded only if someone switches them on.
-  useEffect(() => {
-    const load = <P,>(key: 'noise' | 'traffic', set: (d: Dataset<P>) => void) =>
-      fetch(`/api/datasets/${key}`)
-        .then(async (res) => res.ok && set((await res.json()) as Dataset<P>))
-        .catch(() => {});
-    if (shown.noise && !noise) void load<NoiseReading>('noise', setNoise);
-    if (shown.traffic && !traffic) void load<TrafficReading>('traffic', setTraffic);
-  }, [shown, noise, traffic]);
+  const noise = useData<Dataset<NoiseReading>>(shown.noise ? '/api/datasets/noise' : null).data;
+  const traffic = useData<Dataset<TrafficReading>>(shown.traffic ? '/api/datasets/traffic' : null).data;
 
   useEffect(() => {
     if (user?.role === 'worker') router.replace('/new');

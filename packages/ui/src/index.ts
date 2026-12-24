@@ -1,4 +1,5 @@
 export { BRAND_PRESETS, brandColor, contrastWithWhite, DEFAULT_BRAND, isHexColor } from './brand';
+export { CATEGORY_PATHS } from './category-icons';
 export { cn } from './cn';
 export { Alert } from './components/alert';
 export { Badge, type Tone } from './components/badge';

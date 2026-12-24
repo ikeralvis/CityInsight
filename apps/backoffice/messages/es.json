@@ -186,7 +186,7 @@
   },
   "map": {
     "heading": "Mapa",
-    "lead": "Avisos abiertos junto a datos abiertos de Bilbao.",
+    "lead": "Avisos abiertos junto a datos abiertos de Bilbao, Bizkaia y Euskadi.",
     "refresh": "Actualizar datos",
     "loading": "Cargando…",
     "layers": "Capas",
@@ -207,13 +207,19 @@
       "medium": "Medio (55–65 dB, 8–20 %)",
       "high": "Alto (> 65 dB, > 20 %)"
     },
-    "source": "Ruido y tráfico: {licence}.",
+    "source": "Datos abiertos: {licence}.",
     "loudest": "Sonómetros con más ruido en la última hora",
     "place": "Lugar",
     "level": "Nivel medio",
     "time": "Última medición",
     "priority": "Prioridad: {value}",
-    "stale": "Ruido y tráfico no son datos en vivo: son una copia del {date}. La fuente no está respondiendo a este servidor."
+    "stale": "Ruido y tráfico no son datos en vivo: son una copia del {date}. La fuente no está respondiendo a este servidor.",
+    "cameras": "Cámaras",
+    "incidents": "Incidencias de hoy",
+    "count": "{count, plural, one {# punto} other {# puntos}}",
+    "cameraAlt": "Imagen de la cámara {name}",
+    "noImage": "La cámara no está enviando imagen.",
+    "since": "Desde {date}"
   },
   "report": {
     "back": "Volver a los avisos",
@@ -238,7 +244,16 @@
     },
     "history": "Historial",
     "created": "Recibido el {date}",
-    "loading": "Cargando…"
+    "loading": "Cargando…",
+    "where": "Dónde",
+    "nearby": "Cerca de aquí",
+    "around": "Otros avisos abiertos a menos de 200 m: {count}",
+    "noiseNear": "Sonómetro más cercano: {value} dB en {place}",
+    "camerasNear": "Cámaras cercanas",
+    "noImage": "Sin imagen ahora mismo.",
+    "distance": "a {meters} m",
+    "cameraCredit": "Imagen: Diputación Foral de Bizkaia, vía Open Data Euskadi (CC BY 4.0).",
+    "openStreet": "Ver la calle en OpenStreetMap"
   },
   "publication": {
     "heading": "Información pública",

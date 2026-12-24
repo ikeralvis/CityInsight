@@ -5,6 +5,7 @@ import { cn, Logo, Skeleton } from '@cityinsight/ui';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { clearCache } from './use-data';
 
 // 24px line icons, drawn with the current colour.
 const ICONS = {
@@ -26,6 +27,7 @@ export function AppShell({ user, children }: { user: SessionUser | null; childre
 
   async function logout() {
     await fetch('/api/auth/logout', { method: 'POST' });
+    clearCache();
     router.replace('/login');
   }
 

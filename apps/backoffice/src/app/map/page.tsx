@@ -1,11 +1,12 @@
 'use client';
 
-import type { Dataset, DatasetKey, NoiseReading, ReportSummary, TrafficReading } from '@cityinsight/shared';
+import { DATASET_KEYS, type CameraReading, type Dataset, type DatasetKey, type IncidentReading, type NoiseReading, type ReportSummary, type TrafficReading } from '@cityinsight/shared';
 import { Alert, Button, PageHeader, SectionTitle, Table, TableBody, TableHead, Td, Text, Th } from '@cityinsight/ui';
 import { useFormatter, useTranslations } from 'next-intl';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { AppShell } from '../app-shell';
 import { useSession } from '../session';
+import { useData } from '../use-data';
 import { CityMap } from './city-map';
 
 const REFRESH_MS = 5 * 60_000;
@@ -20,68 +21,71 @@ export default function MapPage() {
   const format = useFormatter();
   const user = useSession();
   const allowed = !!user && user.role !== 'worker';
-  const [shown, setShown] = useState({ reports: true, noise: true, traffic: true });
-  const [reports, setReports] = useState<ReportSummary[] | null>(null);
-  const [noise, setNoise] = useState<Dataset<NoiseReading> | null>(null);
-  const [traffic, setTraffic] = useState<Dataset<TrafficReading> | null>(null);
-  const [failed, setFailed] = useState<DatasetKey[]>([]);
+  const [shown, setShown] = useState({ reports: true, cameras: true, incidents: true, noise: false, traffic: true });
+  const reports = useData<ReportSummary[]>(allowed ? '/api/reports' : null, REFRESH_MS).data;
+  const source = (key: DatasetKey) => (allowed ? `/api/datasets/${key}` : null);
+  const datasets = {
+    noise: useData<Dataset<NoiseReading>>(source('noise'), REFRESH_MS),
+    traffic: useData<Dataset<TrafficReading>>(source('traffic'), REFRESH_MS),
+    cameras: useData<Dataset<CameraReading>>(source('cameras'), REFRESH_MS),
+    incidents: useData<Dataset<IncidentReading>>(source('incidents'), REFRESH_MS),
+  };
+  const noise = datasets.noise.data;
+  const traffic = datasets.traffic.data;
+  const cameras = datasets.cameras.data;
+  const incidents = datasets.incidents.data;
   const [loading, setLoading] = useState(false);
+  const [refreshFailed, setRefreshFailed] = useState<DatasetKey[]>([]);
+  const failed = DATASET_KEYS.filter((key) => datasets[key].error !== null || refreshFailed.includes(key));
 
-  const load = useCallback(async (force: boolean) => {
+  async function refresh() {
     setLoading(true);
-    const dataset = async <P,>(key: DatasetKey, set: (d: Dataset<P>) => void) => {
-      try {
-        const res = await fetch(`/api/datasets/${key}${force ? '/import' : ''}`, { method: force ? 'POST' : 'GET' });
-        if (!res.ok) throw new Error();
-        set((await res.json()) as Dataset<P>);
-        setFailed((current) => current.filter((k) => k !== key));
-      } catch {
-        setFailed((current) => [...current.filter((k) => k !== key), key]);
-      }
-    };
-    await Promise.all([
-      fetch('/api/reports').then(async (res) => res.ok && setReports((await res.json()) as ReportSummary[])).catch(() => {}),
-      dataset<NoiseReading>('noise', setNoise),
-      dataset<TrafficReading>('traffic', setTraffic),
-    ]);
+    const wrong: DatasetKey[] = [];
+    await Promise.all(
+      DATASET_KEYS.map(async (key) => {
+        const res = await fetch(`/api/datasets/${key}/import`, { method: 'POST' }).catch(() => null);
+        if (res?.ok) datasets[key].setData((await res.json()) as never);
+        else wrong.push(key);
+      }),
+    );
+    setRefreshFailed(wrong);
     setLoading(false);
-  }, []);
-
-  useEffect(() => {
-    if (!allowed) return;
-    void load(false);
-    const timer = setInterval(() => load(false), REFRESH_MS);
-    return () => clearInterval(timer);
-  }, [allowed, load]);
+  }
 
   const open = useMemo(() => reports?.filter((r) => r.status !== 'resolved' && r.status !== 'discarded') ?? null, [reports]);
   const layers = useMemo(
-    () => ({ reports: shown.reports ? open : null, noise: shown.noise ? noise : null, traffic: shown.traffic ? traffic : null }),
-    [shown, open, noise, traffic],
+    () => ({
+      reports: shown.reports ? open : null,
+      noise: shown.noise ? noise : null,
+      traffic: shown.traffic ? traffic : null,
+      cameras: shown.cameras ? cameras : null,
+      incidents: shown.incidents ? incidents : null,
+    }),
+    [shown, open, noise, traffic, cameras, incidents],
   );
   const loudest = [...(noise?.features ?? [])].sort((a, b) => b.properties.decibels - a.properties.decibels).slice(0, 8);
   const time = (iso: string) => format.dateTime(new Date(iso), { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Madrid' });
-  const source = noise ?? traffic;
+  // Only the two measurement feeds can be a stored copy.
+  const old = [noise, traffic].find((d) => d && Date.now() - Date.parse(d.fetchedAt) > STALE_MS);
+  const licences = [...new Set([noise, traffic, cameras, incidents].flatMap((d) => (d ? [d.licence] : [])))];
 
   return (
     <AppShell user={user}>
       <PageHeader
         title={t('heading')}
         description={t('lead')}
-        actions={<Button variant="secondary" disabled={loading || !allowed} onClick={() => load(true)}>{loading ? t('loading') : t('refresh')}</Button>}
+        actions={<Button variant="secondary" disabled={loading || !allowed} onClick={refresh}>{loading ? t('loading') : t('refresh')}</Button>}
       />
       {failed.map((key) => <Alert key={key} tone="danger">{t('failed', { layer: t(key) })}</Alert>)}
-      {source && Date.now() - Date.parse(source.fetchedAt) > STALE_MS && (
-        <Alert tone="warning">{t('stale', { date: time(source.fetchedAt) })}</Alert>
-      )}
+      {old && <Alert tone="warning">{t('stale', { date: time(old.fetchedAt) })}</Alert>}
       <fieldset className="flex flex-wrap gap-x-6 gap-y-2">
         <legend className="mb-1.5 text-sm font-medium">{t('layers')}</legend>
-        {(['reports', 'noise', 'traffic'] as const).map((key) => (
+        {(['reports', 'cameras', 'incidents', 'noise', 'traffic'] as const).map((key) => (
           <label key={key} className="flex min-h-9 items-center gap-2 text-sm">
             <input type="checkbox" className="size-4 accent-primary" checked={shown[key]} onChange={(e) => setShown((s) => ({ ...s, [key]: e.target.checked }))} />
             {t(key)}
-            {key !== 'reports' && (key === 'noise' ? noise : traffic) && (
-              <span className="text-muted">({t('updated', { date: time((key === 'noise' ? noise : traffic)!.fetchedAt) })})</span>
+            {key !== 'reports' && datasets[key].data && (
+              <span className="text-muted">({t('count', { count: datasets[key].data!.features.length })}, {time(datasets[key].data!.fetchedAt)})</span>
             )}
           </label>
         ))}
@@ -93,6 +97,8 @@ export default function MapPage() {
           report: (r) => [r.description, `${categoryName(r.categorySlug)} · ${statusName(r.status)}`, ...(r.priority ? [t('priority', { value: r.priority.value })] : []), ...(r.isSimulated ? [t('simulated')] : [])],
           noise: (n) => [n.address, t('decibels', { value: n.decibels }), t('measured', { date: n.measuredAt })],
           traffic: (s) => [t('section', { id: s.section }), t('occupancy', { value: s.occupancy }), t('vehicles', { value: s.vehiclesPerHour }), t('measured', { date: s.measuredAt })],
+          camera: (c) => ({ lines: [c.name, ...(c.road ? [c.road] : [])], alt: t('cameraAlt', { name: c.name }), missing: t('noImage') }),
+          incident: (i) => [i.type, ...(i.cause ? [i.cause] : []), [i.road, i.town].filter(Boolean).join(', '), t('since', { date: i.startedAt.replace('T', ' ') })],
         }}
       />
       <ul className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
@@ -101,7 +107,7 @@ export default function MapPage() {
           <li key={level} className="flex items-center gap-1.5"><span aria-hidden className={`size-3 rounded-full ${DOTS[level]}`} />{t(`legend.${level}`)}</li>
         ))}
       </ul>
-      {source && <Text muted>{t('source', { licence: source.licence })}</Text>}
+      {licences.length > 0 && <Text muted>{t('source', { licence: licences.join('; ') })}</Text>}
 
       {loudest.length > 0 && (
         <section aria-labelledby="loudest" className="flex flex-col gap-3">

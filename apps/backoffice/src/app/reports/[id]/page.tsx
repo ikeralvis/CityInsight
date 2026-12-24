@@ -4,11 +4,13 @@ import { REPORT_TRANSITIONS, type ReportDetail, type ReportStatus } from '@cityi
 import { Alert, Badge, Button, Card, Loading, PageHeader, Skeleton, SectionTitle, Text } from '@cityinsight/ui';
 import { useFormatter, useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useParams, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useParams } from 'next/navigation';
+import { useState } from 'react';
 import { AppShell } from '../../app-shell';
 import { STATUS_TONES } from '../../report-status';
 import { useSession } from '../../session';
+import { useData } from '../../use-data';
+import { LocationCard } from './location';
 import { PriorityCard } from './priority';
 import { PublicationCard } from './publication';
 
@@ -18,29 +20,20 @@ export default function ReportPage() {
   const categoryName = useTranslations('categories');
   const urgencyName = useTranslations('urgencies');
   const format = useFormatter();
-  const router = useRouter();
   const { id } = useParams<{ id: string }>();
   const user = useSession();
-  const [report, setReport] = useState<ReportDetail | null>(null);
-  const [error, setError] = useState<'notFound' | 'conflict' | 'failed' | null>(null);
+  const [problem, setProblem] = useState<'conflict' | 'failed' | null>(null);
   const [saving, setSaving] = useState(false);
-  const [version, setVersion] = useState(0);
-
-  useEffect(() => {
-    fetch(`/api/reports/${encodeURIComponent(id)}`)
-      .then(async (res) => {
-        if (res.status === 401) return router.replace('/login');
-        if (!res.ok) return setError(res.status === 404 || res.status === 400 ? 'notFound' : 'failed');
-        setReport((await res.json()) as ReportDetail);
-      })
-      .catch(() => setError('failed'));
-  }, [id, router, version]);
+  const detail = useData<ReportDetail>(`/api/reports/${encodeURIComponent(id)}`);
+  const report = detail.data;
+  const setReport = detail.setData;
+  const error = problem ?? (detail.error === null ? null : detail.error === 404 || detail.error === 400 ? 'notFound' : 'failed');
 
   async function change(status: ReportStatus) {
     // Discarding cannot be undone.
     if (status === 'discarded' && !window.confirm(t('confirmDiscard'))) return;
     setSaving(true);
-    setError(null);
+    setProblem(null);
     try {
       const res = await fetch(`/api/reports/${encodeURIComponent(id)}/status`, {
         method: 'POST',
@@ -49,11 +42,11 @@ export default function ReportPage() {
       });
       if (res.ok) setReport((await res.json()) as ReportDetail);
       else if (res.status === 409) {
-        setError('conflict');
-        setVersion((v) => v + 1);
-      } else setError('failed');
+        setProblem('conflict');
+        detail.reload();
+      } else setProblem('failed');
     } catch {
-      setError('failed');
+      setProblem('failed');
     }
     setSaving(false);
   }
@@ -76,11 +69,11 @@ export default function ReportPage() {
       )}
       {report && (
         <div className="grid items-start gap-6 lg:grid-cols-[2fr_1fr]">
+          <div className="flex min-w-0 flex-col gap-6">
           <Card className="flex flex-col items-start gap-3">
             <Badge tone={STATUS_TONES[report.status]}>{statusName(report.status)}</Badge>
             <Text className="text-base">{report.description}</Text>
             {report.isSimulated && <Badge tone="warning">{t('simulated')}</Badge>}
-            <Text muted>{t('location', { lat: report.location.lat.toFixed(5), lng: report.location.lng.toFixed(5) })}</Text>
             {report.fromWorker && (
               <Text muted>
                 {t('worker')}
@@ -93,6 +86,8 @@ export default function ReportPage() {
               <img src={`/api/reports/${report.id}/photo`} alt={t('photoAlt')} className="max-h-96 rounded-card border border-line" />
             )}
           </Card>
+          <LocationCard report={report} />
+          </div>
           <div className="flex flex-col gap-6">
             <Card className="flex flex-col gap-3">
               <SectionTitle>{t('manage')}</SectionTitle>

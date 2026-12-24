@@ -3,25 +3,18 @@
 import type { UserSummary } from '@cityinsight/shared';
 import { Alert, Badge, Button, Card, Field, Input, Loading, PageHeader, SkeletonRows, Select, Table, TableBody, TableHead, Td, Th } from '@cityinsight/ui';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { AppShell } from '../app-shell';
 import { useSession } from '../session';
+import { useData } from '../use-data';
 
 export default function UsersPage() {
   const t = useTranslations('users');
   const roleName = useTranslations('roles');
   const user = useSession();
-  const [users, setUsers] = useState<UserSummary[]>([]);
   const [message, setMessage] = useState('');
-
-  const load = useCallback(async () => {
-    const res = await fetch('/api/users');
-    if (res.ok) setUsers((await res.json()) as UserSummary[]);
-  }, []);
-
-  useEffect(() => {
-    if (user?.role === 'admin') void load();
-  }, [user, load]);
+  const list = useData<UserSummary[]>(user?.role === 'admin' ? '/api/users' : null);
+  const users = list.data ?? [];
 
   async function invite(email: string, role: string) {
     const res = await fetch('/api/users', {
@@ -33,13 +26,13 @@ export default function UsersPage() {
       const { mailed } = (await res.json()) as { mailed: boolean };
       setMessage(mailed ? t('invited', { email }) : t('notMailed'));
     } else setMessage(t(res.status === 409 ? 'exists' : 'failed'));
-    await load();
+    list.reload();
   }
 
   async function deactivate(id: string) {
     const res = await fetch(`/api/users/${id}/deactivate`, { method: 'POST' });
     setMessage(res.ok ? '' : t('failed'));
-    await load();
+    list.reload();
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {

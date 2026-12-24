@@ -3,7 +3,7 @@ import type { Dataset, DatasetKey } from '@cityinsight/shared';
 import { eq } from 'drizzle-orm';
 import { DB, type Database } from '../db/db.module.js';
 import { datasets } from '../db/schema.js';
-import { LICENCE, SOURCES, type Download } from './sources.js';
+import { SOURCES, type Download } from './sources.js';
 
 export const DOWNLOAD = Symbol('DOWNLOAD');
 
@@ -48,7 +48,7 @@ export class DatasetsService {
 
   private async import(key: DatasetKey) {
     const features = await SOURCES[key].read(this.get);
-    if (features.length === 0) throw new Error('the source returned no data');
+    if (features.length === 0 && !SOURCES[key].allowEmpty) throw new Error('the source returned no data');
     const values = { features, fetchedAt: new Date() };
     await this.db.insert(datasets).values({ key, ...values }).onConflictDoUpdate({ target: datasets.key, set: values });
   }
@@ -62,7 +62,7 @@ export class DatasetsService {
     return {
       key,
       sourceUrl: SOURCES[key].url,
-      licence: LICENCE,
+      licence: SOURCES[key].licence,
       fetchedAt: row.fetchedAt.toISOString(),
       features: row.features as Dataset['features'],
     };
