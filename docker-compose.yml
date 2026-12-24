@@ -23,6 +23,8 @@ services:
     environment:
       DATABASE_URL: postgres://cityinsight:${POSTGRES_PASSWORD}@db:5432/cityinsight
       REPORT_RATE_LIMIT: ${REPORT_RATE_LIMIT:-5}
+      # Local HTTP only. Remove it behind HTTPS so the session cookie is Secure.
+      COOKIE_SECURE: "false"
     depends_on:
       db:
         condition: service_healthy
@@ -35,6 +37,17 @@ services:
       API_URL: http://api:3001
     ports:
       - "127.0.0.1:3000:3000"
+    depends_on:
+      - api
+
+  backoffice:
+    build:
+      context: .
+      dockerfile: apps/backoffice/Dockerfile
+    environment:
+      API_URL: http://api:3001
+    ports:
+      - "127.0.0.1:3002:3002"
     depends_on:
       - api
 

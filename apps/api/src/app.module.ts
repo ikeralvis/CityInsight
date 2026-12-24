@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { AuthModule } from './auth/auth.module.js';
 import { DbModule } from './db/db.module.js';
 import { ReportsModule } from './reports/reports.module.js';
 
@@ -11,6 +12,7 @@ const ONE_HOUR_MS = 60 * 60 * 1000;
       useFactory: () => [{ ttl: ONE_HOUR_MS, limit: Number(process.env.REPORT_RATE_LIMIT ?? 5) }],
     }),
     DbModule,
+    AuthModule,
     ReportsModule,
   ],
 })

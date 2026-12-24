@@ -8,5 +8,6 @@ if (existsSync(envFile)) process.loadEnvFile(envFile);
 process.env.DATABASE_URL ??= `postgres://cityinsight:${process.env.POSTGRES_PASSWORD}@localhost:5433/cityinsight`;
 
 export default defineConfig({
-  test: { globals: true, include: ['test/**/*.e2e-spec.ts'] },
+  // One file at a time: they share the database and its migrations.
+  test: { globals: true, include: ['test/**/*.e2e-spec.ts'], fileParallelism: false },
 });

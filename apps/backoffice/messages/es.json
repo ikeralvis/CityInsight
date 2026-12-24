@@ -1,0 +1,46 @@
+{
+  "meta": { "title": "CityInsight · Backoffice" },
+  "login": {
+    "heading": "Acceso del personal",
+    "email": "Email",
+    "password": "Contraseña",
+    "submit": "Entrar",
+    "rejected": "Credenciales incorrectas o cuenta bloqueada temporalmente.",
+    "tooMany": "Demasiados intentos. Espera unos minutos.",
+    "failed": "No se ha podido iniciar sesión. Inténtalo de nuevo."
+  },
+  "reports": {
+    "heading": "Avisos",
+    "logout": "Cerrar sesión",
+    "category": "Categoría",
+    "status": "Estado",
+    "from": "Desde",
+    "to": "Hasta",
+    "all": "Todos",
+    "date": "Fecha",
+    "description": "Descripción",
+    "location": "Ubicación",
+    "simulated": "Simulado",
+    "count": "{count, plural, =0 {Ningún aviso} one {# aviso} other {# avisos}}",
+    "forbidden": "Tu cuenta no tiene permiso para ver los avisos.",
+    "failed": "No se han podido cargar los avisos."
+  },
+  "statuses": {
+    "received": "Recibido",
+    "in_review": "En revisión",
+    "accepted": "Aceptado",
+    "resolved": "Resuelto",
+    "discarded": "Descartado"
+  },
+  "categories": {
+    "safety": "Seguridad",
+    "accessibility": "Accesibilidad",
+    "streets": "Calles y pavimento",
+    "lighting": "Alumbrado",
+    "cleaning": "Limpieza y residuos",
+    "noise": "Ruido",
+    "traffic": "Movilidad y tráfico",
+    "green_areas": "Zonas verdes y parques",
+    "other": "Otros"
+  }
+}

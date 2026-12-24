@@ -14,7 +14,11 @@ Dos webs Next.js (`public`, `backoffice`), API NestJS, PostgreSQL + PostGIS con
 Drizzle y Docker Compose. Ver `docs/arquitectura.md`.
 
 ## Comandos
-- `docker compose up -d --build`: levanta todo; portal en http://localhost:3000.
+- `docker compose up -d --build`: levanta todo; portal en http://localhost:3000 y
+  backoffice en http://localhost:3002.
+- `docker compose exec api node dist/cli/create-user.js <email> manager`: crea una
+  cuenta (o cambia su contraseña) y la muestra una vez.
+- `docker compose exec api node dist/cli/seed-demo.js`: avisos simulados.
 - `pnpm install && pnpm build`: instala y compila en local.
 - `pnpm typecheck` y `pnpm test` (necesita `db` levantada y compilar `shared`).
 - `pnpm --filter @cityinsight/api db:generate`: nueva migración.
@@ -23,7 +27,7 @@ Antes de la primera vez, copiar `.env.example` a `.env`.
 
 ## Convenciones
 - Documentación en español; código e identificadores en inglés.
-- Commits con Conventional Commits; una rama por cambio.
+- Commits con Conventional Commits, sin líneas de coautoría; una rama por cambio.
 - IDs trazables: requisitos RF-01 / RNF-01, historias HU-01.
 - Cada decisión relevante, un ADR en `docs/decisiones/`.
 
