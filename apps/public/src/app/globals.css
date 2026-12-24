@@ -8,7 +8,12 @@
 }
 
 body {
-  @apply bg-subtle text-ink antialiased;
+  @apply bg-surface text-ink antialiased;
+}
+
+/* The evening sky behind header, street and footer, tinted by the municipality. */
+@utility bg-dusk {
+  background-color: color-mix(in srgb, var(--brand) 55%, #0b1630);
 }
 
 @media (prefers-reduced-motion: reduce) {

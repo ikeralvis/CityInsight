@@ -35,7 +35,7 @@ export default function LoginPage() {
     <AuthScreen title={t('heading')}>
       <form onSubmit={submit} method="post" className="flex flex-col gap-4">
         <Field label={t('email')} htmlFor="email">
-          <Input id="email" name="email" type="email" autoComplete="username" required />
+          <Input id="email" name="email" type="email" autoComplete="username" spellCheck={false} required />
         </Field>
         <Field label={t('password')} htmlFor="password">
           <Input id="password" name="password" type="password" autoComplete="current-password" required />

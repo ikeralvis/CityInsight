@@ -1,7 +1,7 @@
 'use client';
 
 import type { UserSummary } from '@cityinsight/shared';
-import { Alert, Badge, Button, Card, Field, Input, PageHeader, Select, Table, TableBody, TableHead, Td, Th } from '@cityinsight/ui';
+import { Alert, Badge, Button, Card, Field, Input, Loading, PageHeader, SkeletonRows, Select, Table, TableBody, TableHead, Td, Th } from '@cityinsight/ui';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { AppShell } from '../app-shell';
@@ -70,13 +70,14 @@ export default function UsersPage() {
             </form>
           </Card>
           {message && <Alert>{message}</Alert>}
+          {users.length === 0 && !message && <Loading label={t('loading')}><SkeletonRows rows={3} /></Loading>}
           <Table>
             <TableHead>
               <tr>
                 <Th>{t('email')}</Th>
                 <Th>{t('role')}</Th>
                 <Th>{t('state')}</Th>
-                <Th />
+                <Th><span className="sr-only">{t('actions')}</span></Th>
               </tr>
             </TableHead>
             <TableBody>
@@ -89,7 +90,7 @@ export default function UsersPage() {
                   </Td>
                   <Td className="text-right">
                     {u.role !== 'admin' && (u.active ? (
-                      <Button variant="danger" size="sm" onClick={() => deactivate(u.id)}>{t('deactivate')}</Button>
+                      <Button variant="danger" size="sm" onClick={() => window.confirm(t('confirmDeactivate', { email: u.email })) && deactivate(u.id)}>{t('deactivate')}</Button>
                     ) : (
                       <Button variant="secondary" size="sm" onClick={() => invite(u.email, u.role)}>{t('reinvite')}</Button>
                     ))}

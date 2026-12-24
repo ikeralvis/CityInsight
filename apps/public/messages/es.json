@@ -74,20 +74,6 @@
     "all": "Ver todas las actuaciones",
     "none": "Todavía no hay actuaciones publicadas.",
     "failed": "No se han podido cargar las actuaciones.",
-    "steps": {
-      "tell": {
-        "title": "Cuéntalo",
-        "text": "Elige el tipo de problema, marca el lugar y descríbelo. No hace falta cuenta."
-      },
-      "review": {
-        "title": "Se revisa",
-        "text": "El personal municipal lo revisa junto a otros avisos para decidir qué atender."
-      },
-      "follow": {
-        "title": "Te enteras",
-        "text": "Si dejas tu email, te avisamos cada vez que cambie su estado."
-      }
-    },
     "pick": "Toca lo que no funciona y cuéntanoslo",
     "figures": {
       "ongoing": "{count, plural, one {actuación en marcha} other {actuaciones en marcha}}",
@@ -98,6 +84,13 @@
       "title": "Sigue tus avisos",
       "text": "Si dejas tu correo al avisar, podrás ver en qué estado está cada uno. Sin registro ni contraseña: te enviamos un enlace.",
       "link": "Ver mis avisos"
+    },
+    "track": {
+      "lead": "No hace falta cuenta. Cada aviso pasa por estos estados y, si dejas tu correo, te contamos cada cambio.",
+      "received": "Eliges el problema, marcas el lugar y lo describes.",
+      "in_review": "El personal municipal lo mira junto a otros avisos parecidos.",
+      "accepted": "Se decide actuar y puede publicarse qué se va a hacer.",
+      "resolved": "El problema queda arreglado."
     }
   },
   "actions": {

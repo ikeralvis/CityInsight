@@ -6,8 +6,11 @@ import {
   Badge,
   Button,
   buttonVariants,
+  Loading,
   PageHeader,
   SectionTitle,
+  Skeleton,
+  SkeletonRows,
   StatCard,
   Table,
   TableBody,
@@ -22,6 +25,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { AppShell } from './app-shell';
+import { Overview } from './overview';
 import { STATUS_TONES } from './report-status';
 import { useSession } from './session';
 
@@ -38,7 +42,7 @@ export default function HomePage() {
   const router = useRouter();
   const user = useSession();
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
-  const [latest, setLatest] = useState<ReportSummary[]>([]);
+  const [reports, setReports] = useState<ReportSummary[]>([]);
   const [failed, setFailed] = useState(false);
   const [changeFailed, setChangeFailed] = useState(false);
   const [version, setVersion] = useState(0);
@@ -55,7 +59,7 @@ export default function HomePage() {
         const [a, b] = await Promise.all([fetch('/api/dashboard'), fetch('/api/reports')]);
         if (!a.ok || !b.ok) return setFailed(true);
         setSummary((await a.json()) as DashboardSummary);
-        setLatest(((await b.json()) as ReportSummary[]).slice(0, 5));
+        setReports((await b.json()) as ReportSummary[]);
         setFailed(false);
       } catch {
         setFailed(true);
@@ -76,6 +80,7 @@ export default function HomePage() {
     setVersion((v) => v + 1);
   }
 
+  const latest = [...reports].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 5);
   const date = (iso: string) => format.dateTime(new Date(iso), { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Madrid' });
 
   return (
@@ -86,6 +91,18 @@ export default function HomePage() {
         actions={<Link href="/map" className={buttonVariants({ variant: 'secondary' })}>{t('openMap')}</Link>}
       />
       {failed && <Alert tone="danger">{t('failed')}</Alert>}
+      {!summary && !failed && (
+        <Loading label={t('loading')}>
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
+            {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-32 rounded-card" />)}
+          </div>
+          <div className="grid gap-3 lg:grid-cols-2">
+            <Skeleton className="h-64 rounded-card" />
+            <Skeleton className="h-64 rounded-card" />
+          </div>
+          <SkeletonRows />
+        </Loading>
+      )}
       {summary && (
         <>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
@@ -103,6 +120,8 @@ export default function HomePage() {
               />
             ))}
           </div>
+
+          <Overview reports={reports} />
 
           <section aria-labelledby="alerts" className="flex flex-col gap-3">
             <SectionTitle id="alerts">{t('activeAlerts')}</SectionTitle>

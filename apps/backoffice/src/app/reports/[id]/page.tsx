@@ -1,7 +1,7 @@
 'use client';
 
 import { REPORT_TRANSITIONS, type ReportDetail, type ReportStatus } from '@cityinsight/shared';
-import { Alert, Badge, Button, Card, PageHeader, SectionTitle, Text } from '@cityinsight/ui';
+import { Alert, Badge, Button, Card, Loading, PageHeader, Skeleton, SectionTitle, Text } from '@cityinsight/ui';
 import { useFormatter, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -66,6 +66,14 @@ export default function ReportPage() {
       <Link href="/reports" className="text-sm font-medium text-primary underline">{t('back')}</Link>
       <PageHeader title={t('heading')} description={report ? `${categoryName(report.categorySlug)}, ${date(report.createdAt)}` : undefined} />
       {error && <Alert tone="danger">{t(error)}</Alert>}
+      {!report && !error && (
+        <Loading label={t('loading')}>
+          <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
+            <Skeleton className="h-72 rounded-card" />
+            <Skeleton className="h-48 rounded-card" />
+          </div>
+        </Loading>
+      )}
       {report && (
         <div className="grid items-start gap-6 lg:grid-cols-[2fr_1fr]">
           <Card className="flex flex-col items-start gap-3">

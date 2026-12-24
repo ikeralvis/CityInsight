@@ -2,8 +2,10 @@ import { Logger, type INestApplicationContext } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
 import { AuthService } from '../auth/auth.service.js';
 import { DB, type Database } from '../db/db.module.js';
-import { reports, users } from '../db/schema.js';
+import { datasets, reports, users } from '../db/schema.js';
 import { seedDemo } from './seed.js';
+import noise from './snapshot/noise.json' with { type: 'json' };
+import traffic from './snapshot/traffic.json' with { type: 'json' };
 
 /**
  * For hosts without a shell (Render free): the first administrator and the demo
@@ -22,6 +24,11 @@ export async function bootstrapDemo(app: INestApplicationContext) {
     }
   }
   if (process.env.SEED_DEMO === 'true') {
+    // bilbao.eus refuses downloads from some clouds. A dated copy of its open
+    // data (CC BY 3.0 ES) keeps the map usable; a live import replaces it.
+    for (const [key, copy] of Object.entries({ noise, traffic })) {
+      await db.insert(datasets).values({ key, features: copy.features, fetchedAt: new Date(copy.fetchedAt) }).onConflictDoNothing();
+    }
     const [any] = await db.select({ id: reports.id }).from(reports).where(eq(reports.isSimulated, true)).limit(1);
     if (!any) logger.log(`${await seedDemo(db)} simulated reports created`);
   }

@@ -21,15 +21,19 @@ export async function ActionList({ actions }: { actions: PublicAction[] }) {
   const format = await getFormatter();
 
   return (
-    <ul className="divide-y divide-line">
+    <ul className="flex flex-col gap-8">
       {actions.map((a, i) => (
-        <li key={i} className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-semibold">{t('title', { category: categoryName(a.categorySlug), zone: a.zone })}</h3>
-            <Badge tone={TONES[a.status]}>{statusName(a.status)}</Badge>
-          </div>
+        <li key={i} className="flex flex-col items-start gap-2">
+          {/* The zone reads like a street-name plate. */}
+          <h3 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-lg font-semibold">
+            <span className="rounded-md bg-dusk p-1 text-white">
+              <span className="block rounded-sm border border-white/70 px-2 font-display">{a.zone}</span>
+            </span>
+            <span>{categoryName(a.categorySlug)}</span>
+          </h3>
           <p className="leading-7">{a.note}</p>
-          <p className="text-sm text-muted">
+          <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
+            <Badge tone={TONES[a.status]}>{statusName(a.status)}</Badge>
             {t('updated', { date: format.dateTime(new Date(a.publishedAt), { dateStyle: 'long', timeZone: 'Europe/Madrid' }) })}
             {a.isSimulated && `. ${t('simulated')}`}
           </p>

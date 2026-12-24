@@ -23,6 +23,7 @@ services:
     environment:
       DATABASE_URL: postgres://cityinsight:${POSTGRES_PASSWORD}@db:5432/cityinsight
       REPORT_RATE_LIMIT: ${REPORT_RATE_LIMIT:-5}
+      JWT_SECRET: ${JWT_SECRET:-}
       # Local HTTP only. Remove it behind HTTPS so the session cookie is Secure.
       COOKIE_SECURE: "false"
       PHOTOS_DIR: /data/photos

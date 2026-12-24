@@ -16,5 +16,14 @@ export function configureApp(app: NestExpressApplication) {
       next();
     });
   }
+  app.disable('x-powered-by');
+  app.use((_: Request, response: Response, next: NextFunction) => {
+    // JSON and files only: nothing here should be framed, sniffed or cached.
+    response.setHeader('x-content-type-options', 'nosniff');
+    response.setHeader('content-security-policy', "default-src 'none'; frame-ancestors 'none'");
+    response.setHeader('referrer-policy', 'no-referrer');
+    response.setHeader('cache-control', 'no-store');
+    next();
+  });
   app.enableShutdownHooks();
 }

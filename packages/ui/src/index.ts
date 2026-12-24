@@ -5,6 +5,8 @@ export { Badge, type Tone } from './components/badge';
 export { Button, buttonVariants } from './components/button';
 export { Card, StatCard } from './components/card';
 export { Field, Input, Select, Textarea } from './components/field';
+export { Logo, LogoMark } from './components/logo';
+export { Loading, Skeleton, SkeletonRows } from './components/skeleton';
 export { Menu, MenuContent, MenuItem, MenuTrigger } from './components/menu';
 export { Table, TableBody, TableHead, Td, Th } from './components/table';
 export { Tabs, TabsContent, TabsList, TabsTrigger } from './components/tabs';

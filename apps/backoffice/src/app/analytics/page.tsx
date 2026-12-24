@@ -1,7 +1,7 @@
 'use client';
 
 import { ANALYTICS_WEEKS, type Analytics, type Category, type Dataset, type NoiseReading, type PeriodTotals, type TrafficReading } from '@cityinsight/shared';
-import { Alert, Badge, Button, buttonVariants, Card, Field, PageHeader, SectionTitle, Select, StatCard, Table, TableBody, TableHead, Td, Text, Th } from '@cityinsight/ui';
+import { Alert, Badge, Button, buttonVariants, Card, Field, Loading, PageHeader, Skeleton, SectionTitle, Select, StatCard, Table, TableBody, TableHead, Td, Text, Th } from '@cityinsight/ui';
 import { useFormatter, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -110,6 +110,15 @@ export default function AnalyticsPage() {
         {t('weeks', { count: weeks })}, {categoryId ? categoryName(categories.find((c) => String(c.id) === categoryId)?.slug ?? 'other') : t('all')}
       </p>
       {failed && <Alert tone="danger">{t('failed')}</Alert>}
+
+      {!data && !failed && (
+        <Loading label={t('loading')}>
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
+            {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-28 rounded-card" />)}
+          </div>
+          <Skeleton className="h-80 rounded-card" />
+        </Loading>
+      )}
 
       {data && (
         <>

@@ -9,7 +9,9 @@
     "submit": "Entrar",
     "rejected": "Credenciales incorrectas o cuenta bloqueada temporalmente.",
     "tooMany": "Demasiados intentos. Espera unos minutos.",
-    "failed": "No se ha podido iniciar sesión. Inténtalo de nuevo."
+    "failed": "No se ha podido iniciar sesión. Inténtalo de nuevo.",
+    "claim": "Lo que la ciudad repite, a la vista antes de que se enquiste.",
+    "restricted": "Acceso solo para personal del ayuntamiento."
   },
   "reports": {
     "heading": "Avisos",
@@ -34,7 +36,8 @@
     "byDate": "Fecha",
     "priority": "Prioridad",
     "manual": "a mano",
-    "closed": "Cerrado"
+    "closed": "Cerrado",
+    "loading": "Cargando…"
   },
   "statuses": {
     "received": "Recibido",
@@ -101,7 +104,9 @@
     "demo": "demo",
     "home": "Inicio",
     "map": "Mapa",
-    "analytics": "Analítica"
+    "analytics": "Analítica",
+    "skip": "Saltar al contenido",
+    "menu": "Menú principal"
   },
   "users": {
     "heading": "Cuentas",
@@ -116,7 +121,10 @@
     "exists": "Ya hay una cuenta activa con ese email.",
     "deactivate": "Dar de baja",
     "reinvite": "Reactivar",
-    "failed": "No se ha podido completar la operación."
+    "failed": "No se ha podido completar la operación.",
+    "loading": "Cargando…",
+    "confirmDeactivate": "¿Desactivar la cuenta {email}? Dejará de poder entrar.",
+    "actions": "Acciones"
   },
   "roles": {
     "worker": "Trabajador",
@@ -173,7 +181,8 @@
       "in_action": "Iniciar actuación",
       "closed": "Cerrar alerta"
     },
-    "changeFailed": "No se ha podido cambiar la alerta. Se han vuelto a cargar los datos."
+    "changeFailed": "No se ha podido cambiar la alerta. Se han vuelto a cargar los datos.",
+    "loading": "Cargando…"
   },
   "map": {
     "heading": "Mapa",
@@ -203,7 +212,8 @@
     "place": "Lugar",
     "level": "Nivel medio",
     "time": "Última medición",
-    "priority": "Prioridad: {value}"
+    "priority": "Prioridad: {value}",
+    "stale": "Ruido y tráfico no son datos en vivo: son una copia del {date}. La fuente no está respondiendo a este servidor."
   },
   "report": {
     "back": "Volver a los avisos",
@@ -227,7 +237,8 @@
       "discarded": "Descartar"
     },
     "history": "Historial",
-    "created": "Recibido el {date}"
+    "created": "Recibido el {date}",
+    "loading": "Cargando…"
   },
   "publication": {
     "heading": "Información pública",
@@ -294,6 +305,15 @@
     "cell": "{count} avisos en esta celda",
     "few": "Menos avisos",
     "many": "Más (máximo {max})",
-    "cellAt": "{count} avisos cerca de {lat}, {lng}"
+    "cellAt": "{count} avisos cerca de {lat}, {lng}",
+    "loading": "Cargando…"
+  },
+  "overview": {
+    "byCategory": "Abiertos por categoría",
+    "weekly": "Entradas por semana",
+    "weeklyNote": "Últimas {count} semanas; la de la derecha son los últimos 7 días.",
+    "weeksAgo": "{count, plural, =0 {últimos 7 días} one {hace # semana} other {hace # semanas}}",
+    "urgent": "Primero en la lista",
+    "simulated": "Simulado"
   }
 }

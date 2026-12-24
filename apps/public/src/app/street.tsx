@@ -20,11 +20,11 @@ export async function Street() {
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="font-medium" id="pick">{t('pick')}</p>
+      <p className="mx-auto w-full max-w-4xl text-lg font-semibold text-[#ffc94d]" id="pick">{t('pick')}</p>
       <div className="relative">
         <Scene />
         {/* Over the drawing from tablet up; a grid of buttons below it on phones. */}
-        <ul aria-labelledby="pick" className="grid grid-cols-2 gap-2 pt-3 sm:static sm:block sm:p-0">
+        <ul aria-labelledby="pick" className="grid grid-cols-2 gap-2 py-3 sm:static sm:block sm:p-0">
           {SPOTS.map((spot) => (
             <li
               key={spot.slug}
@@ -33,7 +33,7 @@ export async function Street() {
             >
               <Link
                 href={`/aviso?categoria=${spot.slug}`}
-                className="flex min-h-12 items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold whitespace-nowrap text-ink shadow-lg transition-transform duration-150 hover:-translate-y-0.5 hover:text-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#ffc94d] active:scale-[0.97] max-sm:h-full max-sm:whitespace-normal"
+                className="flex min-h-12 items-center gap-2 rounded-md border-2 border-[#0b1630] bg-white px-3 py-2 text-sm font-semibold whitespace-nowrap text-ink transition-transform duration-150 hover:-translate-y-0.5 hover:text-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#ffc94d] active:scale-[0.97] max-sm:h-full max-sm:whitespace-normal"
               >
                 <span className="text-primary"><CategoryIcon slug={spot.slug} /></span>
                 {categoryName(spot.slug)}
@@ -53,7 +53,7 @@ const WINDOWS: [number, number][] = [
 
 function Scene() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 800 420" className="w-full rounded-2xl bg-[color-mix(in_srgb,var(--brand)_55%,#0b1630)]">
+    <svg aria-hidden="true" viewBox="0 0 800 420" className="block w-full">
       <circle cx="420" cy="62" r="28" fill="#fdf3d8" />
       {/* Far and near buildings */}
       <path d="M0 300V150h90v40h60v-90h70v120h170v-70h80v50h90v-90h80v60h60v-40h100v170z" fill="#ffffff" opacity=".08" />

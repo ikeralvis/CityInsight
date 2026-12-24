@@ -6,8 +6,10 @@ import {
   Badge,
   Field,
   Input,
+  Loading,
   PageHeader,
   Select,
+  SkeletonRows,
   Table,
   TableBody,
   TableHead,
@@ -107,6 +109,7 @@ export default function ReportsPage() {
               <Input id="to" type="date" value={filters.to} onChange={set('to')} />
             </Field>
           </div>
+          {!reports && <Loading label={t('loading')}><SkeletonRows rows={8} /></Loading>}
           {reports && (
             <Table>
               <TableHead>

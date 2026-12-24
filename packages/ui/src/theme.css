@@ -25,3 +25,58 @@
   --radius-control: 8px;
   --radius-card: 12px;
 }
+
+/* Loading placeholders. The sweep only moves when motion is welcome. */
+.skeleton-block {
+  --tone: color-mix(in oklab, #161b22 9%, #ffffff);
+  background-color: var(--tone);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-block {
+    background-image: linear-gradient(110deg, transparent 35%, color-mix(in oklab, #161b22 3%, #ffffff) 50%, transparent 65%);
+    background-attachment: fixed;
+    background-size: 200% 100%;
+    animation: skeleton 1.4s linear infinite;
+  }
+}
+
+@media (forced-colors: active) {
+  .skeleton-block {
+    forced-color-adjust: none;
+    background: GrayText;
+  }
+}
+
+@keyframes skeleton {
+  from { background-position: 200% 0; }
+  to { background-position: 0 0; }
+}
+
+/* Press feedback on every button-like control. */
+:where(button, [data-press]) {
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms ease, color 150ms ease;
+}
+
+:where(button, [data-press]):active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(button, [data-press]):active {
+    transform: none;
+  }
+}
+
+h1,
+h2 {
+  text-wrap: balance;
+}
+
+/* No double-tap zoom delay on controls. */
+button,
+a,
+input,
+select {
+  touch-action: manipulation;
+}

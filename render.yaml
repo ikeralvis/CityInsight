@@ -27,6 +27,8 @@ projects:
                   property: connectionString
               - key: PROXY_SECRET
                 generateValue: true
+              - key: JWT_SECRET
+                generateValue: true
               - key: BOOTSTRAP_ADMIN_EMAIL
                 value: admin@example.test
               - key: BOOTSTRAP_ADMIN_PASSWORD

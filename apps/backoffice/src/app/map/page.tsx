@@ -9,6 +9,8 @@ import { useSession } from '../session';
 import { CityMap } from './city-map';
 
 const REFRESH_MS = 5 * 60_000;
+/** Older than this, the data is a stored copy and must not pass for live. */
+const STALE_MS = 2 * 60 * 60_000;
 const DOTS = { low: 'bg-success', medium: 'bg-[#b45309]', high: 'bg-danger' };
 
 export default function MapPage() {
@@ -69,6 +71,9 @@ export default function MapPage() {
         actions={<Button variant="secondary" disabled={loading || !allowed} onClick={() => load(true)}>{loading ? t('loading') : t('refresh')}</Button>}
       />
       {failed.map((key) => <Alert key={key} tone="danger">{t('failed', { layer: t(key) })}</Alert>)}
+      {source && Date.now() - Date.parse(source.fetchedAt) > STALE_MS && (
+        <Alert tone="warning">{t('stale', { date: time(source.fetchedAt) })}</Alert>
+      )}
       <fieldset className="flex flex-wrap gap-x-6 gap-y-2">
         <legend className="mb-1.5 text-sm font-medium">{t('layers')}</legend>
         {(['reports', 'noise', 'traffic'] as const).map((key) => (

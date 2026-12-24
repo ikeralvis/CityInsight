@@ -29,6 +29,9 @@ Lo común vive en `packages/shared` (reglas y tipos) y `packages/ui` (diseño).
 - **Fase 6:** conseguir los polígonos de los barrios (el CSV oficial no los
   trae).
 
+## Seguridad y normas
+Ver `docs/seguridad.md` (no hay certificación).
+
 ## Demo en la nube
 Render, plan gratuito (ADR 0014). Se despliega al subir la rama `feat/render`.
 - Portal: https://cityinsight-public.onrender.com
