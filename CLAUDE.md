@@ -6,12 +6,12 @@ avisos ciudadanos y datos abiertos, y priorice soluciones.
 Equipo: Iker y Claude, unas 6 h/semana. El objetivo incluye aprender.
 
 ## Fase actual
-Arquitectura (requisitos e historias aprobados). No se escribe código de la aplicación hasta aprobar requisitos,
-historias y arquitectura.
+Implementación, entrega 1. Especificación aprobada; se construye historia a
+historia.
 
 ## Stack
-Frontend Next.js y backend Node/TypeScript separados, PostgreSQL y Docker
-Compose (ADR 0003). Framework del backend sin decidir.
+Dos webs Next.js (`public`, `backoffice`), API NestJS, PostgreSQL + PostGIS con
+Drizzle y Docker Compose. Ver `docs/arquitectura.md`.
 
 ## Comandos
 Aún no hay. Se añaden cuando exista el proyecto.
