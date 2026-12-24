@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import { AppShell } from '../../app-shell';
 import { STATUS_TONES } from '../../report-status';
 import { useSession } from '../../session';
+import { PriorityCard } from './priority';
 import { PublicationCard } from './publication';
 
 export default function ReportPage() {
@@ -94,6 +95,7 @@ export default function ReportPage() {
                 </Button>
               ))}
             </Card>
+            <PriorityCard key={report.id} report={report} onChange={setReport} />
             <PublicationCard report={report} onChange={setReport} />
             <Card className="flex flex-col gap-3">
               <SectionTitle>{t('history')}</SectionTitle>

@@ -28,7 +28,13 @@
     "worker": "Trabajador",
     "urgency": "Urgencia: {value}",
     "actionTaken": "Hecho: {value}",
-    "photo": "Ver foto"
+    "photo": "Ver foto",
+    "sort": "Ordenar por",
+    "byPriority": "Prioridad",
+    "byDate": "Fecha",
+    "priority": "Prioridad",
+    "manual": "a mano",
+    "closed": "Cerrado"
   },
   "statuses": {
     "received": "Recibido",
@@ -195,7 +201,8 @@
     "loudest": "Sonómetros con más ruido en la última hora",
     "place": "Lugar",
     "level": "Nivel medio",
-    "time": "Última medición"
+    "time": "Última medición",
+    "priority": "Prioridad: {value}"
   },
   "report": {
     "back": "Volver a los avisos",
@@ -234,6 +241,18 @@
     "saved": "Publicado.",
     "withdrawn": "Retirado.",
     "missing": "Escribe la zona y el texto.",
+    "failed": "No se ha podido guardar."
+  },
+  "priority": {
+    "heading": "Prioridad",
+    "closed": "Los avisos resueltos o descartados no tienen prioridad.",
+    "manual": "Fijada a mano.",
+    "rule": "Regla: peso {weight} × {similar, plural, one {# aviso parecido} other {# avisos parecidos}} = {total}.",
+    "counted": "Cuentan este y los de su categoría a menos de {meters} m en los últimos {days} días, sin los descartados.",
+    "set": "Fijar otra prioridad",
+    "apply": "Fijar",
+    "reset": "Volver a la calculada",
+    "invalid": "Escribe un número entero entre 1 y {max}.",
     "failed": "No se ha podido guardar."
   }
 }

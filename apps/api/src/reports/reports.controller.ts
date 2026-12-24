@@ -13,7 +13,7 @@ import {
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
-import { createWorkerReportSchema, publicationSchema, reportFiltersSchema, reportStatusSchema, type SessionUser } from '@cityinsight/shared';
+import { createWorkerReportSchema, prioritySchema, publicationSchema, reportFiltersSchema, reportStatusSchema, type SessionUser } from '@cityinsight/shared';
 import { CurrentUser, Roles } from '../auth/access.js';
 import { parseReport, PhotoUpload } from './report-input.js';
 import { ReportsService } from './reports.service.js';
@@ -49,6 +49,14 @@ export class ReportsController {
     const input = reportStatusSchema.safeParse(body);
     if (!input.success) throw new BadRequestException();
     return this.reports.changeStatus(id, input.data.status, user.id);
+  }
+
+  @Post(':id/priority')
+  @HttpCode(200)
+  setPriority(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown) {
+    const input = prioritySchema.safeParse(body);
+    if (!input.success) throw new BadRequestException();
+    return this.reports.setPriority(id, input.data.value);
   }
 
   @Post(':id/publication')

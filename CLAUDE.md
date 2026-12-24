@@ -6,7 +6,7 @@ avisos ciudadanos y datos abiertos, y priorice soluciones.
 Equipo: Iker y Claude, unas 6 h/semana. El objetivo incluye aprender.
 
 ## Fase actual
-Implementación. Fases 1 a 5 hechas; la siguiente es la 6. Ver `docs/plan.md`.
+Implementación. Fases 1 a 5 hechas; la 6, en curso. Ver `docs/plan.md`.
 
 ## Stack
 Dos webs Next.js (`public`, `backoffice`), API NestJS, PostgreSQL + PostGIS con

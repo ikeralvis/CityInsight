@@ -1,0 +1,1 @@
+ALTER TABLE "report" ADD COLUMN "manual_priority" integer;

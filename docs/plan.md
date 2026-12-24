@@ -21,7 +21,7 @@ Lo común vive en `packages/shared` (reglas y tipos) y `packages/ui` (diseño).
 | 3. Vigilar y gestionar | Portal accesible | Design system, inicio, alertas, mapa, estados | HU-11, 13, 14, 17, 18 | Hecha |
 | 4. Portal completo | Inicio y bienvenida, actuaciones en marcha | Publicar cada actuación | HU-16 | Hecha |
 | 5. Cuentas de ciudadano | Acceso y mis avisos | | HU-15 | Hecha |
-| 6. Analizar | Informes públicos | Barrios, prioridad, informes | HU-07, 09, 10, 12 | Siguiente |
+| 6. Analizar | Informes públicos | Barrios, prioridad, informes | HU-07, 09, 10, 12 | En curso: hechas 09, 10 y 12 |
 | 7. Publicar | | | Proxy, HTTPS, CI, pruebas de extremo a extremo, plazos de conservación | Pendiente |
 | MVP 2 | Chatbot | Propuestas de mejora | IA (ADR 0005) | Aplazado |
 

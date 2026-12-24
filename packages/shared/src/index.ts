@@ -82,6 +82,7 @@ export const reportFiltersSchema = z.object({
   status: z.enum(REPORT_STATUSES).optional(),
   from: z.iso.date().optional(),
   to: z.iso.date().optional(),
+  sort: z.enum(['date', 'priority']).optional(),
 });
 
 export type ReportFilters = z.infer<typeof reportFiltersSchema>;
@@ -98,7 +99,25 @@ export interface ReportSummary {
   fromWorker: boolean;
   observedUrgency: Urgency | null;
   actionTaken: string | null;
+  /** Null once the report is resolved or discarded. */
+  priority: Priority | null;
 }
+
+/** "Similar" for the priority rule (RF-08): same category, this close and this recent. */
+export const SIMILAR_METERS = 200;
+export const SIMILAR_DAYS = 30;
+export const PRIORITY_MAX = 999;
+
+export interface Priority {
+  /** What applies: the manual value if set, else weight × similar. */
+  value: number;
+  weight: number;
+  similar: number;
+  manual: boolean;
+}
+
+/** null removes the manual value (HU-10). */
+export const prioritySchema = z.object({ value: z.number().int().min(1).max(PRIORITY_MAX).nullable() });
 
 /** An alert is raised when this many open reports of a category arrive in the window (RF-13). */
 export const ALERT_THRESHOLD = 3;
@@ -126,6 +145,8 @@ export interface StatusChange {
 export interface ReportDetail extends ReportSummary {
   history: StatusChange[];
   publication: Publication | null;
+  /** The other reports counted in its priority. */
+  similarReports: Pick<ReportSummary, 'id' | 'description' | 'status' | 'createdAt'>[];
 }
 
 /** Only reports someone has looked at can be published; discarded ones never show (ADR 0012). */

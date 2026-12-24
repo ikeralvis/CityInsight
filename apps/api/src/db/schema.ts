@@ -38,6 +38,8 @@ export const reports = pgTable(
     observedUrgency: urgency('observed_urgency'),
     actionTaken: text('action_taken'),
     // Written by staff for the public page (HU-16). Empty means not published.
+    // Set by a manager, replaces the computed priority (HU-10).
+    manualPriority: integer('manual_priority'),
     publicZone: text('public_zone'),
     publicNote: text('public_note'),
     publishedAt: timestamp('published_at', { withTimezone: true }),

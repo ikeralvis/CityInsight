@@ -59,6 +59,10 @@ puede pasar a descartado.
 Peso de la categoría × número de avisos parecidos. "Parecido": misma categoría,
 a menos de 200 m y en los últimos 30 días, contando el propio aviso.
 
+Los descartados no cuentan; los resueltos sí, porque indican que el problema se
+repite. El propio aviso cuenta siempre. Un aviso resuelto o descartado no tiene
+prioridad.
+
 ### Categorías y pesos (propuesta inicial, ajustable)
 | Categoría | Peso |
 |---|---|

@@ -22,7 +22,7 @@ import { AppShell } from '../app-shell';
 import { STATUS_TONES } from '../report-status';
 import { useSession } from '../session';
 
-const NO_FILTERS = { categoryId: '', status: '', from: '', to: '' };
+const NO_FILTERS = { categoryId: '', status: '', from: '', to: '', sort: 'priority' };
 
 export default function ReportsPage() {
   const t = useTranslations('reports');
@@ -78,6 +78,12 @@ export default function ReportsPage() {
       ) : (
         <>
           <div className="flex flex-wrap gap-3">
+            <Field label={t('sort')} htmlFor="sort" className="w-44">
+              <Select id="sort" value={filters.sort} onChange={set('sort')}>
+                <option value="priority">{t('byPriority')}</option>
+                <option value="date">{t('byDate')}</option>
+              </Select>
+            </Field>
             <Field label={t('category')} htmlFor="category" className="w-52">
               <Select id="category" value={filters.categoryId} onChange={set('categoryId')}>
                 <option value="">{t('all')}</option>
@@ -106,6 +112,7 @@ export default function ReportsPage() {
               <TableHead>
                 <tr>
                   <Th>{t('description')}</Th>
+                  <Th>{t('priority')}</Th>
                   <Th>{t('category')}</Th>
                   <Th>{t('date')}</Th>
                   <Th>{t('location')}</Th>
@@ -132,6 +139,18 @@ export default function ReportsPage() {
                           </a>
                         )}
                       </div>
+                    </Td>
+                    <Td className="tabular-nums">
+                      {r.priority ? (
+                        <>
+                          <span className="font-semibold">{r.priority.value}</span>
+                          <span className="block text-xs text-muted">
+                            {r.priority.manual ? t('manual') : `${r.priority.weight} × ${r.priority.similar}`}
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-muted">{t('closed')}</span>
+                      )}
                     </Td>
                     <Td>{categoryName(r.categorySlug)}</Td>
                     <Td className="whitespace-nowrap">

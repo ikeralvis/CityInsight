@@ -85,7 +85,7 @@ export default function MapPage() {
         layers={layers}
         label={t('heading')}
         describe={{
-          report: (r) => [r.description, `${categoryName(r.categorySlug)} · ${statusName(r.status)}`, ...(r.isSimulated ? [t('simulated')] : [])],
+          report: (r) => [r.description, `${categoryName(r.categorySlug)} · ${statusName(r.status)}`, ...(r.priority ? [t('priority', { value: r.priority.value })] : []), ...(r.isSimulated ? [t('simulated')] : [])],
           noise: (n) => [n.address, t('decibels', { value: n.decibels }), t('measured', { date: n.measuredAt })],
           traffic: (s) => [t('section', { id: s.section }), t('occupancy', { value: s.occupancy }), t('vehicles', { value: s.vehiclesPerHour }), t('measured', { date: s.measuredAt })],
         }}

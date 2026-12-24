@@ -86,9 +86,8 @@ erDiagram
 | alert_change | category_id, status, user_id, created_at |
 | citizen_link, citizen_session | email, token_hash, expires_at |
 
-Lo construido difiere en dos puntos: cada capa de datos abiertos es una sola
-fila de `dataset` con su GeoJSON (no hay tabla `feature`), y `manual_priority`
-aún no existe.
+Lo construido difiere en un punto: cada capa de datos abiertos es una sola
+fila de `dataset` con su GeoJSON (no hay tabla `feature`).
 
 `author_id` vacío significa aviso ciudadano.
 
@@ -149,8 +148,4 @@ Cloud Run habría que llevar las fotos a almacenamiento de objetos, por eso el
 acceso a ellas va detrás de una interfaz.
 
 ## Preguntas abiertas
-1. ¿Los avisos descartados cuentan para la prioridad? Propuesta: no.
-2. Límites: propuesta de 5 MB por foto, 5 avisos por hora e IP y 5 intentos de
-   acceso antes de bloquear 15 minutos.
-3. Textos traducibles: ¿next-intl o i18next? Propuesta: next-intl.
-4. ¿Cuánto tiempo se conservan los avisos y los emails?
+1. ¿Cuánto tiempo se conservan los avisos y los emails?

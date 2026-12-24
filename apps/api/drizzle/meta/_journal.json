@@ -64,6 +64,13 @@
       "when": 1798144825512,
       "tag": "0008_flowery_wendell_vaughn",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798145183729,
+      "tag": "0009_soft_silver_sable",
+      "breakpoints": true
     }
   ]
 }

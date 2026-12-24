@@ -13,7 +13,8 @@ import {
   type ReportStatus,
   type ReportSummary,
 } from '@cityinsight/shared';
-import { and, asc, desc, eq, inArray, isNotNull, sql, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, notInArray, sql, type SQL } from 'drizzle-orm';
+import { effectivePriority, isSimilar, similarCount } from '../priority/priority.js';
 import { DB, type Database } from '../db/db.module.js';
 import { categories, reports, statusChanges, users } from '../db/schema.js';
 import { Mailer } from '../mail/mailer.js';
@@ -94,8 +95,16 @@ export class ReportsService {
       .from(reports)
       .where(eq(reports.id, id));
     const { zone, note, publishedAt } = published!;
+    const similarReports = report.priority
+      ? await this.db
+          .select({ id: reports.id, description: reports.description, status: reports.status, createdAt: reports.createdAt })
+          .from(reports)
+          .where(sql`${reports.id} in (select other.id from report other, report where report.id = ${id} and ${isSimilar('other')})`)
+          .orderBy(desc(reports.createdAt))
+      : [];
     return {
       ...report,
+      similarReports: similarReports.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() })),
       history: history.map((h) => ({ ...h, at: h.at.toISOString() })),
       publication: zone && note && publishedAt ? { zone, note, publishedAt: publishedAt.toISOString() } : null,
     };
@@ -114,6 +123,17 @@ export class ReportsService {
     });
     if (email) void this.mailer.statusChanged(email, id, to);
     return this.detail(id);
+  }
+
+  async setPriority(id: string, value: number | null): Promise<ReportDetail> {
+    const updated = await this.db
+      .update(reports)
+      .set({ manualPriority: value })
+      .where(and(eq(reports.id, id), notInArray(reports.status, ['resolved', 'discarded'])))
+      .returning({ id: reports.id });
+    const report = await this.detail(id);
+    if (updated.length === 0) throw new ConflictException();
+    return report;
   }
 
   async publish(id: string, { zone, note }: PublicationInput, userId: string): Promise<ReportDetail> {
@@ -152,7 +172,7 @@ export class ReportsService {
   }
 
   /** Newest first. Capped until the list is paginated. */
-  list({ categoryId, status, from, to }: ReportFilters): Promise<ReportSummary[]> {
+  list({ categoryId, status, from, to, sort }: ReportFilters): Promise<ReportSummary[]> {
     return this.query(
       and(
         categoryId ? eq(reports.categoryId, categoryId) : undefined,
@@ -160,10 +180,11 @@ export class ReportsService {
         from ? sql`${reports.createdAt} >= ${from}::date::timestamp at time zone 'Europe/Madrid'` : undefined,
         to ? sql`${reports.createdAt} < (${to}::date + 1)::timestamp at time zone 'Europe/Madrid'` : undefined,
       ),
+      sort,
     );
   }
 
-  private async query(where: SQL | undefined): Promise<ReportSummary[]> {
+  private async query(where: SQL | undefined, sort: ReportFilters['sort'] = 'date'): Promise<ReportSummary[]> {
     const rows = await this.db
       .select({
         id: reports.id,
@@ -177,15 +198,21 @@ export class ReportsService {
         authorId: reports.authorId,
         observedUrgency: reports.observedUrgency,
         actionTaken: reports.actionTaken,
+        priority: effectivePriority,
+        weight: categories.weight,
+        similar: similarCount,
+        manualPriority: reports.manualPriority,
       })
       .from(reports)
       .innerJoin(categories, eq(categories.id, reports.categoryId))
       .where(where)
-      .orderBy(desc(reports.createdAt))
+      // Sorted in the database, so the limit never drops the most urgent ones.
+      .orderBy(...(sort === 'priority' ? [sql`${effectivePriority} desc nulls last`] : []), desc(reports.createdAt))
       .limit(500);
 
-    return rows.map(({ location, createdAt, photoKey, authorId, ...row }) => ({
+    return rows.map(({ location, createdAt, photoKey, authorId, priority, weight, similar, manualPriority, ...row }) => ({
       ...row,
+      priority: priority === null ? null : { value: priority, weight, similar, manual: manualPriority !== null },
       hasPhoto: photoKey !== null,
       fromWorker: authorId !== null,
       createdAt: createdAt.toISOString(),
