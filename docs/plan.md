@@ -20,18 +20,18 @@ Lo común vive en `packages/shared` (reglas y tipos) y `packages/ui` (diseño).
 | 2. Completar el aviso | Foto y correo | Trabajador y cuentas | HU-02 a 05 | Hecha |
 | 3. Vigilar y gestionar | Portal accesible | Design system, inicio, alertas, mapa, estados | HU-11, 13, 14, 17, 18 | Hecha |
 | 4. Portal completo | Inicio y bienvenida, actuaciones en marcha | Publicar cada actuación | HU-16 | Hecha |
-| 5. Cuentas de ciudadano | Acceso y mis avisos | | HU-15 | Siguiente, falta decidir |
-| 6. Analizar | Informes públicos | Barrios, prioridad, informes | HU-07, 09, 10, 12 | Pendiente |
+| 5. Cuentas de ciudadano | Acceso y mis avisos | | HU-15 | Hecha |
+| 6. Analizar | Informes públicos | Barrios, prioridad, informes | HU-07, 09, 10, 12 | Siguiente |
 | 7. Publicar | | | Proxy, HTTPS, CI, pruebas de extremo a extremo, plazos de conservación | Pendiente |
 | MVP 2 | Chatbot | Propuestas de mejora | IA (ADR 0005) | Aplazado |
 
 ## Antes de cada fase
-- **Fase 5:** decidir cómo se entra. Propuesta: enlace por correo, sin
-  contraseña; guardar solo el email.
 - **Fase 6:** conseguir los polígonos de los barrios (el CSV oficial no los
   trae).
 
 ## Pendiente conocido
+- El ciudadano no puede borrar sus datos y no hay plazo de conservación del
+  correo (fase 7).
 - El límite de envíos y de intentos se salta falseando `X-Forwarded-For`. Hay
   que poner un proxy antes de publicar (fase 7).
 - HU-07: el mapa muestra los avisos, pero no por barrios ni con detalle

@@ -166,11 +166,13 @@ Requisitos: RF-17
 - Dado un aviso sin revisar o descartado, entonces no aparece.
 - Cuando el gestor lo retira, entonces deja de verse.
 
-## Propuestas (sin aprobar)
-
 ### HU-15 — Ver mis avisos
-Como ciudadano registrado, quiero ver mis avisos y su estado.
+Como ciudadano, quiero ver mis avisos y su estado.
 Requisitos: RF-16
+- Dado un correo con avisos, cuando pide acceso, entonces recibe un enlace que
+  caduca en 30 minutos y sirve una vez.
+- Dado un correo sin avisos, entonces no se envía nada y la respuesta es igual.
+- Solo ve los avisos de su correo, sin saber quién del personal los cambió.
 
 ## Origen
 No venían de la entrevista y se aprobaron con las historias: campos del

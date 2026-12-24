@@ -56,6 +56,7 @@ Monorepo con pnpm workspaces.
 | notifications | Correos | HU-03 |
 | datasets | Importación y capas | HU-12, 14 |
 | dashboard | Indicadores y alertas | HU-13, 14, 17, 18 |
+| citizens | Acceso por enlace y mis avisos | HU-15 |
 
 Regla: un módulo usa otro solo por su servicio público, nunca consultando sus
 tablas. La excepción es `priority`, que lee avisos para contar parecidos.
@@ -83,6 +84,7 @@ erDiagram
 | dataset | name, source_url, license, imported_at |
 | feature | dataset_id, external_id, geometry, properties (JSON) |
 | alert_change | category_id, status, user_id, created_at |
+| citizen_link, citizen_session | email, token_hash, expires_at |
 
 Lo construido difiere en dos puntos: cada capa de datos abiertos es una sola
 fila de `dataset` con su GeoJSON (no hay tabla `feature`), y `manual_priority`

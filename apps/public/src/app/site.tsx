@@ -2,7 +2,7 @@ import { buttonVariants, cn } from '@cityinsight/ui';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 
-export type Section = 'home' | 'report' | 'actions';
+export type Section = 'home' | 'report' | 'actions' | 'mine';
 
 /** Header, coloured band and footer shared by the public pages. */
 export async function Site({ current, band, children }: { current: Section; band: React.ReactNode; children: React.ReactNode }) {
@@ -11,6 +11,7 @@ export async function Site({ current, band, children }: { current: Section; band
     { key: 'home', href: '/' },
     { key: 'report', href: '/aviso' },
     { key: 'actions', href: '/actuaciones' },
+    { key: 'mine', href: '/mis-avisos' },
   ] as const;
 
   return (

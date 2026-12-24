@@ -20,6 +20,10 @@ export class Mailer {
     return this.send(to, es.statusChanged(reportId, es.statuses[status] ?? status));
   }
 
+  accessLink(to: string, link: string, minutes: number) {
+    return this.send(to, es.accessLink(link, minutes));
+  }
+
   invite(to: string, link: string, hours: number) {
     return this.send(to, es.invite(link, hours));
   }

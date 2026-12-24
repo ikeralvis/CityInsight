@@ -30,6 +30,7 @@ services:
       SMTP_PORT: "1025"
       # Used in the invitation links.
       BACKOFFICE_URL: http://localhost:3002
+      PUBLIC_URL: http://localhost:3000
     volumes:
       - photos:/data/photos
     depends_on:

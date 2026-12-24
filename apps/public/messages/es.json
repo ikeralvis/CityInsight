@@ -62,7 +62,8 @@
     "report": "Enviar aviso",
     "actions": "Qué se hace",
     "emergency": "Si hay peligro para las personas, llama al 112.",
-    "demo": "Proyecto de demostración. No es un servicio del Ayuntamiento de Bilbao."
+    "demo": "Proyecto de demostración. No es un servicio del Ayuntamiento de Bilbao.",
+    "mine": "Mis avisos"
   },
   "home": {
     "heading": "¿Qué pasa en tu calle?",
@@ -101,8 +102,37 @@
     "simulated": "Ejemplo simulado"
   },
   "statuses": {
+    "received": "Recibido",
     "in_review": "En revisión",
     "accepted": "Aceptado",
-    "resolved": "Resuelto"
+    "resolved": "Resuelto",
+    "discarded": "Descartado"
+  },
+  "mine": {
+    "heading": "Mis avisos",
+    "lead": "Mira en qué estado están los avisos que has enviado con tu correo.",
+    "help": "Escribe el correo que pusiste al enviar tus avisos. Te mandamos un enlace para entrar, sin contraseña.",
+    "email": "Correo",
+    "send": "Enviarme el enlace",
+    "sent": "Si hay avisos con ese correo, te hemos enviado un enlace. Caduca en 30 minutos.",
+    "invalid": "Escribe un correo válido.",
+    "tooMany": "Demasiados intentos. Espera unos minutos.",
+    "failed": "No se ha podido completar. Inténtalo otra vez.",
+    "loading": "Cargando.",
+    "signedInAs": "Has entrado como {email}",
+    "logout": "Salir",
+    "none": "No hay avisos con este correo.",
+    "note": "El ayuntamiento dice: {note}",
+    "step": "{status}: {date}",
+    "reference": "Referencia: {id}",
+    "new": "Enviar otro aviso"
+  },
+  "enter": {
+    "heading": "Entrar",
+    "lead": "Confirma para ver tus avisos.",
+    "submit": "Ver mis avisos",
+    "invalid": "Este enlace ha caducado o ya se ha usado.",
+    "failed": "No se ha podido entrar. Inténtalo otra vez.",
+    "again": "Pedir otro enlace"
   }
 }

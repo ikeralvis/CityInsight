@@ -1,3 +1,4 @@
+import { CITIZEN_COOKIE } from '@cityinsight/shared';
 import type { NextRequest } from 'next/server';
 
 // Forwards ONLY /api/public/* to the API, so internal routes are unreachable from here.
@@ -15,16 +16,20 @@ async function forward(request: NextRequest, { params }: { params: Promise<{ pat
   const clientIp = request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim();
   if (clientIp) headers.set('x-forwarded-for', clientIp);
 
+  // Only the citizen cookie: cookies are shared across ports and hosts, so a
+  // staff session could otherwise travel through the public web.
+  const session = request.cookies.get(CITIZEN_COOKIE)?.value;
+  if (session) headers.set('cookie', `${CITIZEN_COOKIE}=${session}`);
+
   const response = await fetch(`${process.env.API_URL ?? 'http://localhost:3001'}/api/public/${path.join('/')}`, {
     method: request.method,
     headers,
     body: request.method === 'GET' ? undefined : await request.arrayBuffer(),
     cache: 'no-store',
   });
-  return new Response(response.body, {
-    status: response.status,
-    headers: { 'content-type': response.headers.get('content-type') ?? 'application/json' },
-  });
+  const reply = new Headers({ 'content-type': response.headers.get('content-type') ?? 'application/json', 'cache-control': 'no-store' });
+  for (const cookie of response.headers.getSetCookie()) reply.append('set-cookie', cookie);
+  return new Response(response.body, { status: response.status, headers: reply });
 }
 
 export { forward as GET, forward as POST };

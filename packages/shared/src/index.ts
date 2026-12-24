@@ -236,3 +236,24 @@ export interface Dataset<P = NoiseReading | TrafficReading> {
   fetchedAt: string;
   features: GeoFeature<P>[];
 }
+
+/** Citizen access by mailed link (HU-15). */
+export const CITIZEN_COOKIE = 'cityinsight_citizen';
+export const accessRequestSchema = z.object({ email: z.string().trim().toLowerCase().pipe(z.email()) });
+export const accessTokenSchema = z.object({ token: z.string().min(20).max(100) });
+
+export interface CitizenReport {
+  id: string;
+  categorySlug: string;
+  status: ReportStatus;
+  description: string;
+  createdAt: string;
+  /** What the city hall published about it, if anything. */
+  note: string | null;
+  history: { status: ReportStatus; at: string }[];
+}
+
+export interface CitizenArea {
+  email: string;
+  reports: CitizenReport[];
+}
