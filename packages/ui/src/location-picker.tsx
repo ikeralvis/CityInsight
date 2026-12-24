@@ -3,6 +3,7 @@
 import type { CircleMarker, Map as LeafletMap } from 'leaflet';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
+import { Button } from './components/button';
 
 export interface Point {
   lat: number;
@@ -64,18 +65,18 @@ export function LocationPicker({ value, onChange }: { value: Point | null; onCha
   }
 
   return (
-    <fieldset>
-      <legend>{t('location')}</legend>
-      <p>{t('locationHelp')}</p>
-      <div ref={container} style={{ height: 300 }} />
-      <p>
-        <button type="button" onClick={useGps}>{t('useGps')}</button>{' '}
-        <button type="button" onClick={() => map.current && onChange(map.current.getCenter().wrap())}>
+    <fieldset className="flex min-w-0 flex-col gap-2">
+      <legend className="mb-1.5 text-sm font-medium">{t('location')}</legend>
+      <p className="text-sm text-muted">{t('locationHelp')}</p>
+      <div ref={container} className="isolate overflow-hidden rounded-card border border-line" style={{ height: 300 }} />
+      <p className="flex flex-wrap gap-2">
+        <Button variant="secondary" size="sm" onClick={useGps}>{t('useGps')}</Button>
+        <Button variant="secondary" size="sm" onClick={() => map.current && onChange(map.current.getCenter().wrap())}>
           {t('useCenter')}
-        </button>
+        </Button>
       </p>
-      {gpsFailed && <p role="alert">{t('gpsError')}</p>}
-      <p aria-live="polite">
+      {gpsFailed && <p role="alert" className="text-sm text-danger">{t('gpsError')}</p>}
+      <p aria-live="polite" className="text-sm text-muted">
         {value ? t('selected', { lat: value.lat.toFixed(5), lng: value.lng.toFixed(5) }) : t('noPoint')}
       </p>
     </fieldset>

@@ -106,3 +106,13 @@ a menos de 200 m y en los últimos 30 días, contando el propio aviso.
 1. ¿Qué campos adicionales tiene el formulario del trabajador?
 2. ¿Cuánto tiempo se conservan los avisos y los emails?
 3. ¿Qué conjunto de datos con mediciones o estadísticas entra después?
+
+## Propuestas pendientes de aprobar (2026-12-24)
+Pedidas al revisar los prototipos del panel; aún no son requisitos.
+- Inicio con indicadores principales y el problema a atender primero.
+- Alertas en el panel (¿qué las dispara? pregunta abierta).
+- Monitorización y datos en tiempo real (¿qué datos y cada cuánto? pregunta
+  abierta).
+- Cargar conjuntos de datos abiertos desde el panel (amplía RF-11, que solo
+  pide importar uno).
+- Color configurable por ayuntamiento (ya implementado, ADR 0010).

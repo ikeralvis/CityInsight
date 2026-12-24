@@ -1,9 +1,11 @@
 'use client';
 
 import type { UserSummary } from '@cityinsight/shared';
+import { Alert, Badge, Button, Card, Field, Input, PageHeader, Select, Table, TableBody, TableHead, Td, Th } from '@cityinsight/ui';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Nav, useSession } from '../session';
+import { AppShell } from '../app-shell';
+import { useSession } from '../session';
 
 export default function UsersPage() {
   const t = useTranslations('users');
@@ -49,51 +51,55 @@ export default function UsersPage() {
   }
 
   return (
-    <main style={{ padding: 16 }}>
-      <Nav user={user} />
-      <h1>{t('heading')}</h1>
+    <AppShell user={user}>
+      <PageHeader title={t('heading')} />
       {user?.role === 'admin' && (
         <>
-          <form onSubmit={submit}>
-            <label>{t('email')} <input name="email" type="email" required /></label>{' '}
-            <label>
-              {t('role')}{' '}
-              <select name="role">
-                <option value="worker">{roleName('worker')}</option>
-                <option value="manager">{roleName('manager')}</option>
-              </select>
-            </label>{' '}
-            <button type="submit">{t('invite')}</button>
-          </form>
-          <p role="status">{message}</p>
-          <table border={1} cellPadding={6}>
-            <thead>
+          <Card>
+            <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
+              <Field label={t('email')} htmlFor="email" className="min-w-64 flex-1">
+                <Input id="email" name="email" type="email" required />
+              </Field>
+              <Field label={t('role')} htmlFor="role" className="w-44">
+                <Select id="role" name="role">
+                  <option value="worker">{roleName('worker')}</option>
+                  <option value="manager">{roleName('manager')}</option>
+                </Select>
+              </Field>
+              <Button type="submit">{t('invite')}</Button>
+            </form>
+          </Card>
+          {message && <Alert>{message}</Alert>}
+          <Table>
+            <TableHead>
               <tr>
-                <th>{t('email')}</th>
-                <th>{t('role')}</th>
-                <th>{t('state')}</th>
-                <th />
+                <Th>{t('email')}</Th>
+                <Th>{t('role')}</Th>
+                <Th>{t('state')}</Th>
+                <Th />
               </tr>
-            </thead>
-            <tbody>
+            </TableHead>
+            <TableBody>
               {users.map((u) => (
                 <tr key={u.id}>
-                  <td>{u.email}</td>
-                  <td>{roleName(u.role)}</td>
-                  <td>{t(u.active ? 'active' : 'inactive')}</td>
-                  <td>
+                  <Td>{u.email}</Td>
+                  <Td>{roleName(u.role)}</Td>
+                  <Td>
+                    <Badge tone={u.active ? 'success' : 'neutral'}>{t(u.active ? 'active' : 'inactive')}</Badge>
+                  </Td>
+                  <Td className="text-right">
                     {u.role !== 'admin' && (u.active ? (
-                      <button type="button" onClick={() => deactivate(u.id)}>{t('deactivate')}</button>
+                      <Button variant="danger" size="sm" onClick={() => deactivate(u.id)}>{t('deactivate')}</Button>
                     ) : (
-                      <button type="button" onClick={() => invite(u.email, u.role)}>{t('reinvite')}</button>
+                      <Button variant="secondary" size="sm" onClick={() => invite(u.email, u.role)}>{t('reinvite')}</Button>
                     ))}
-                  </td>
+                  </Td>
                 </tr>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </>
       )}
-    </main>
+    </AppShell>
   );
 }

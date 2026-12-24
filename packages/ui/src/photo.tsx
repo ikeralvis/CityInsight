@@ -10,12 +10,12 @@ export function PhotoInput({ onChange }: { onChange: (file: File | null) => void
   const [tooBig, setTooBig] = useState(false);
 
   return (
-    <p>
-      <label htmlFor="photo">{t('photo')}</label>
-      <br />
+    <p className="flex flex-col gap-1.5">
+      <label htmlFor="photo" className="text-sm font-medium">{t('photo')}</label>
       <input
         id="photo"
         type="file"
+        className="text-sm file:mr-3 file:min-h-9 file:cursor-pointer file:rounded-control file:border file:border-line file:bg-surface file:px-3 file:font-medium"
         accept={PHOTO_TYPES.join(',')}
         onChange={(event) => {
           const file = event.target.files?.[0] ?? null;
@@ -25,7 +25,7 @@ export function PhotoInput({ onChange }: { onChange: (file: File | null) => void
           onChange(rejected ? null : file);
         }}
       />
-      {tooBig && <span role="alert"> {t('photoTooBig')}</span>}
+      {tooBig && <span role="alert" className="text-sm text-danger"> {t('photoTooBig')}</span>}
     </p>
   );
 }

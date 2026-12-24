@@ -1,9 +1,11 @@
 'use client';
 
 import { PASSWORD_MIN_LENGTH } from '@cityinsight/shared';
+import { Alert, Button, buttonVariants, Field, Input } from '@cityinsight/ui';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
+import { AuthScreen } from '../app-shell';
 
 export default function SetPasswordPage() {
   const t = useTranslations('password');
@@ -27,21 +29,21 @@ export default function SetPasswordPage() {
   }
 
   return (
-    <main style={{ maxWidth: 360, margin: '0 auto', padding: 16 }}>
-      <h1>{t('heading')}</h1>
+    <AuthScreen title={t('heading')}>
       {state === 'done' ? (
-        <p role="status">{t('done')} <Link href="/login">{t('login')}</Link></p>
+        <>
+          <Alert tone="success">{t('done')}</Alert>
+          <Link href="/login" className={buttonVariants()}>{t('login')}</Link>
+        </>
       ) : (
-        <form onSubmit={submit} method="post">
-          <p>
-            <label htmlFor="password">{t('password')}</label>
-            <br />
-            <input id="password" name="password" type="password" autoComplete="new-password" required />
-          </p>
-          {state !== 'idle' && <p role="alert">{t(state)}</p>}
-          <button type="submit">{t('submit')}</button>
+        <form onSubmit={submit} method="post" className="flex flex-col gap-4">
+          <Field label={t('password')} htmlFor="password">
+            <Input id="password" name="password" type="password" autoComplete="new-password" required />
+          </Field>
+          {state !== 'idle' && <Alert tone="danger">{t(state)}</Alert>}
+          <Button type="submit">{t('submit')}</Button>
         </form>
       )}
-    </main>
+    </AuthScreen>
   );
 }

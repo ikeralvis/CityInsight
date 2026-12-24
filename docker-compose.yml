@@ -53,6 +53,8 @@ services:
       dockerfile: apps/backoffice/Dockerfile
     environment:
       API_URL: http://api:3001
+      # One hex colour per municipality; empty uses the default blue.
+      BRAND_COLOR: ${BRAND_COLOR:-}
     ports:
       - "127.0.0.1:3002:3002"
     depends_on:

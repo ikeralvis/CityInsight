@@ -90,7 +90,9 @@
     "reports": "Avisos",
     "newReport": "Nuevo aviso",
     "users": "Cuentas",
-    "logout": "Cerrar sesión"
+    "logout": "Cerrar sesión",
+    "styleguide": "Guía de estilos",
+    "demo": "demo"
   },
   "users": {
     "heading": "Cuentas",

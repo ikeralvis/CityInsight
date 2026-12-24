@@ -1,8 +1,6 @@
 'use client';
 
 import type { SessionUser } from '@cityinsight/shared';
-import { useTranslations } from 'next-intl';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
@@ -21,23 +19,4 @@ export function useSession() {
   }, [router]);
 
   return user;
-}
-
-export function Nav({ user }: { user: SessionUser | null }) {
-  const t = useTranslations('nav');
-  const router = useRouter();
-
-  async function logout() {
-    await fetch('/api/auth/logout', { method: 'POST' });
-    router.replace('/login');
-  }
-
-  return (
-    <nav style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-      {user && user.role !== 'worker' && <Link href="/">{t('reports')}</Link>}
-      <Link href="/new">{t('newReport')}</Link>
-      {user?.role === 'admin' && <Link href="/users">{t('users')}</Link>}
-      <button type="button" onClick={logout}>{t('logout')}</button>
-    </nav>
-  );
 }

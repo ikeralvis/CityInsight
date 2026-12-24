@@ -12,6 +12,7 @@ historia.
 ## Stack
 Dos webs Next.js (`public`, `backoffice`), API NestJS, PostgreSQL + PostGIS con
 Drizzle y Docker Compose. Ver `docs/arquitectura.md`.
+Estilos: Tailwind y componentes de `packages/ui` (guía en `/styleguide`).
 
 ## Comandos
 - `docker compose up -d --build`: levanta todo; portal en http://localhost:3000 y

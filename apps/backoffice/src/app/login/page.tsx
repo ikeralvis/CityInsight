@@ -1,8 +1,10 @@
 'use client';
 
+import { Alert, Button, Field, Input } from '@cityinsight/ui';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import { AuthScreen } from '../app-shell';
 
 export default function LoginPage() {
   const t = useTranslations('login');
@@ -30,22 +32,17 @@ export default function LoginPage() {
   }
 
   return (
-    <main style={{ maxWidth: 360, margin: '0 auto', padding: 16 }}>
-      <h1>{t('heading')}</h1>
-      <form onSubmit={submit} method="post">
-        <p>
-          <label htmlFor="email">{t('email')}</label>
-          <br />
-          <input id="email" name="email" type="email" autoComplete="username" required />
-        </p>
-        <p>
-          <label htmlFor="password">{t('password')}</label>
-          <br />
-          <input id="password" name="password" type="password" autoComplete="current-password" required />
-        </p>
-        {error && <p role="alert">{t(error)}</p>}
-        <button type="submit" disabled={sending}>{t('submit')}</button>
+    <AuthScreen title={t('heading')}>
+      <form onSubmit={submit} method="post" className="flex flex-col gap-4">
+        <Field label={t('email')} htmlFor="email">
+          <Input id="email" name="email" type="email" autoComplete="username" required />
+        </Field>
+        <Field label={t('password')} htmlFor="password">
+          <Input id="password" name="password" type="password" autoComplete="current-password" required />
+        </Field>
+        {error && <Alert tone="danger">{t(error)}</Alert>}
+        <Button type="submit" disabled={sending}>{t('submit')}</Button>
       </form>
-    </main>
+    </AuthScreen>
   );
 }
