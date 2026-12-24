@@ -6,7 +6,7 @@ avisos ciudadanos y datos abiertos, y priorice soluciones.
 Equipo: Iker y Claude, unas 6 h/semana. El objetivo incluye aprender.
 
 ## Fase actual
-Historias de usuario (requisitos aprobados). No se escribe código de la aplicación hasta aprobar requisitos,
+Arquitectura (requisitos e historias aprobados). No se escribe código de la aplicación hasta aprobar requisitos,
 historias y arquitectura.
 
 ## Stack
