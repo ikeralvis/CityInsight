@@ -136,7 +136,8 @@
     "note": "El ayuntamiento dice: {note}",
     "step": "{status}: {date}",
     "reference": "Referencia: {id}",
-    "new": "Enviar otro aviso"
+    "new": "Enviar otro aviso",
+    "noMail": "En esta demostración en la nube no se envían correos, así que el enlace no llegará."
   },
   "enter": {
     "heading": "Entrar",

@@ -15,6 +15,12 @@ async function forward(request: NextRequest, { params }: { params: Promise<{ pat
   // reverse proxy that overwrites it, otherwise clients can spoof their IP.
   const clientIp = request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim();
   if (clientIp) headers.set('x-forwarded-for', clientIp);
+  // Set only in the cloud, where Cloudflare sits in front and gives the visitor's address.
+  const secret = process.env.PROXY_SECRET;
+  if (secret) {
+    headers.set('x-proxy-secret', secret);
+    headers.set('x-client-ip', request.headers.get('cf-connecting-ip') ?? clientIp ?? '');
+  }
 
   // Only the citizen cookie: cookies are shared across ports and hosts, so a
   // staff session could otherwise travel through the public web.

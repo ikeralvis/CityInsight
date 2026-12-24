@@ -16,6 +16,12 @@ async function forward(request: NextRequest, { params }: { params: Promise<{ pat
   // Same caveat as the public web: a deployment needs a reverse proxy that overwrites this.
   const clientIp = request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim();
   if (clientIp) headers.set('x-forwarded-for', clientIp);
+  // Set only in the cloud, where Cloudflare sits in front and gives the visitor's address.
+  const secret = process.env.PROXY_SECRET;
+  if (secret) {
+    headers.set('x-proxy-secret', secret);
+    headers.set('x-client-ip', request.headers.get('cf-connecting-ip') ?? clientIp ?? '');
+  }
 
   const url = `${process.env.API_URL ?? 'http://localhost:3001'}/api/${path.join('/')}${request.nextUrl.search}`;
   const response = await fetch(url, {

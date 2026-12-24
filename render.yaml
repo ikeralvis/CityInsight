@@ -1,0 +1,71 @@
+# Demo on Render's free plan (ADR 0014). No secrets here: Render generates them.
+projects:
+  - name: Cityinsight
+    environments:
+      - name: Production
+        databases:
+          - name: cityinsight-db
+            plan: free
+            region: frankfurt
+            postgresMajorVersion: "17"
+            databaseName: cityinsight
+            user: cityinsight
+            ipAllowList: []
+        services:
+          - type: web
+            name: cityinsight-api
+            runtime: docker
+            plan: free
+            region: frankfurt
+            dockerfilePath: ./apps/api/Dockerfile
+            dockerContext: .
+            healthCheckPath: /api/public/categories
+            envVars:
+              - key: DATABASE_URL
+                fromDatabase:
+                  name: cityinsight-db
+                  property: connectionString
+              - key: PROXY_SECRET
+                generateValue: true
+              - key: BOOTSTRAP_ADMIN_EMAIL
+                value: admin@example.test
+              - key: BOOTSTRAP_ADMIN_PASSWORD
+                generateValue: true
+              - key: SEED_DEMO
+                value: "true"
+              - key: PUBLIC_URL
+                value: https://cityinsight-public.onrender.com
+              - key: BACKOFFICE_URL
+                value: https://cityinsight-backoffice.onrender.com
+          - type: web
+            name: cityinsight-public
+            runtime: docker
+            plan: free
+            region: frankfurt
+            dockerfilePath: ./apps/public/Dockerfile
+            dockerContext: .
+            envVars:
+              - key: API_URL
+                value: https://cityinsight-api.onrender.com
+              - key: PROXY_SECRET
+                fromService:
+                  type: web
+                  name: cityinsight-api
+                  envVarKey: PROXY_SECRET
+              - key: MAIL_DISABLED
+                value: "true"
+          - type: web
+            name: cityinsight-backoffice
+            runtime: docker
+            plan: free
+            region: frankfurt
+            dockerfilePath: ./apps/backoffice/Dockerfile
+            dockerContext: .
+            envVars:
+              - key: API_URL
+                value: https://cityinsight-api.onrender.com
+              - key: PROXY_SECRET
+                fromService:
+                  type: web
+                  name: cityinsight-api
+                  envVarKey: PROXY_SECRET
