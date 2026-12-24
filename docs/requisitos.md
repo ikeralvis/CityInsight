@@ -1,34 +1,108 @@
 # Requisitos
 
-Estado: **borrador** (pendiente de entrevista)
+Estado: **aprobado** (2026-12-24). Origen: `entrevista.md`.
 
 ## Problema
-Pendiente.
+Un ayuntamiento recibe quejas e incidencias por vías dispersas (oficina,
+limpieza, otros servicios) y le cuesta ver qué se repite y qué atender antes.
+Es una hipótesis: no se ha validado con ningún ayuntamiento.
+
+## Objetivo del proyecto
+Aprender (desarrollo guiado por especificaciones, infraestructura) y servir de
+portfolio. Se simula la venta a Bilbao como cliente ficticio, sin relación ni
+respaldo del Ayuntamiento, y sin usar su logotipo. Cada ayuntamiento instalaría
+su propia copia.
 
 ## Usuarios
-Pendiente.
+| Rol | Qué hace |
+|---|---|
+| Ciudadano | Envía avisos sin registrarse, sobre todo desde el móvil |
+| Trabajador municipal | Con su cuenta, envía avisos con más datos (p. ej. limpieza) |
+| Gestor | Revisa avisos, ajusta prioridades y cambia estados, sobre todo en PC |
+| Administrador | Da de alta a trabajadores y gestores |
 
-## Alcance del MVP
-### Dentro
-Pendiente.
+## Alcance
+### MVP
+Aviso ciudadano y de trabajador mediante formulario, acceso con cuenta, lista y
+mapa de avisos, prioridad por reglas y un conjunto de datos abiertos en el mapa.
+
+### Después
+Chatbot que hace las preguntas del formulario (vía principal prevista para el
+ciudadano), clasificación y agrupación con IA, propuestas de mejora, moderación
+automática, informes, propuestas ciudadanas con apoyos, estadísticas por
+barrio, más idiomas.
+
 ### Fuera
-Pendiente.
+Conectores con ERP o Dynamics, plataforma compartida entre ayuntamientos.
 
-## Datos disponibles
-Pendiente.
+## Requisitos funcionales (MVP)
+| ID | El sistema debe permitir… |
+|---|---|
+| RF-01 | Enviar un aviso sin registro con categoría, descripción y ubicación (punto en el mapa o GPS) |
+| RF-02 | Adjuntar opcionalmente una foto al aviso |
+| RF-03 | Dejar opcionalmente un email y recibir en él la confirmación y los cambios de estado |
+| RF-04 | Que el administrador dé de alta y de baja a trabajadores y gestores |
+| RF-05 | Iniciar y cerrar sesión a trabajadores, gestores y administrador |
+| RF-06 | Listar los avisos y filtrarlos por categoría, estado y fecha |
+| RF-07 | Ver los avisos en un mapa con los barrios |
+| RF-08 | Calcular la prioridad de cada aviso según la regla de abajo y mostrar por qué |
+| RF-09 | Que el gestor cambie la prioridad a mano; su valor prevalece |
+| RF-10 | Que el gestor cambie el estado de un aviso |
+| RF-11 | Importar un conjunto de datos abiertos y verlo en el mapa, con su fuente y fecha |
+| RF-12 | Que un trabajador envíe un aviso con campos adicionales |
 
-## Requisitos funcionales
-Formato: `RF-01 — El sistema debe…` (prioridad: imprescindible / deseable)
+### Estados de un aviso
+Recibido → en revisión → aceptado → resuelto. Desde en revisión o aceptado
+puede pasar a descartado.
+
+### Regla de prioridad
+Peso de la categoría × número de avisos parecidos. "Parecido": misma categoría,
+a menos de 200 m y en los últimos 30 días, contando el propio aviso.
+
+### Categorías y pesos (propuesta inicial, ajustable)
+| Categoría | Peso |
+|---|---|
+| Seguridad | 3 |
+| Accesibilidad | 3 |
+| Calles y pavimento | 2 |
+| Alumbrado | 2 |
+| Limpieza y residuos | 2 |
+| Ruido | 2 |
+| Movilidad y tráfico | 2 |
+| Zonas verdes y parques | 1 |
+| Otros | 1 |
 
 ## Requisitos no funcionales
-Formato: `RNF-01 — …`, con una forma de comprobarlo.
+| ID | Requisito | Cómo se comprueba |
+|---|---|---|
+| RNF-01 | Arranca en local con Docker Compose, sin servicios de pago | Un solo comando en un equipo limpio |
+| RNF-02 | Los formularios de aviso funcionan en móvil | Prueba a 375 px de ancho |
+| RNF-03 | Textos preparados para traducir; solo castellano en el MVP | No hay textos fijos en los componentes |
+| RNF-04 | Los avisos solo los ven gestores y administrador | Test de acceso sin permiso |
+| RNF-05 | Contraseñas guardadas con hash adecuado | Revisión y test |
+| RNF-06 | El envío anónimo tiene límite de frecuencia y validación | Test del límite |
+| RNF-07 | Los datos de ejemplo se marcan como simulados en pantalla | Revisión visual |
+| RNF-08 | Sin secretos en el repositorio | Escaneo antes de cada fusión |
+| RNF-09 | Los formularios y el panel cumplen WCAG 2.1 AA en lo básico | Auditoría automática y teclado |
+| RNF-10 | En local los correos no salen a internet: van a un buzón de pruebas | Ver el correo en el buzón |
 
 ## Privacidad y seguridad
-Pendiente.
+- Datos personales del ciudadano: email opcional; no se piden nombre ni teléfono.
+- La descripción, la foto y la ubicación también pueden contener datos
+  personales. Solo las ven gestores y administrador.
+- Durante el desarrollo no se usan datos de personas reales.
+- Antes de un uso real haría falta revisar RGPD, plazos de conservación,
+  accesibilidad y Esquema Nacional de Seguridad.
+
+## Datos disponibles
+- Avisos: ninguno real; se generan de ejemplo.
+- Fuentes a explorar: INE, Open Data Euskadi, Open Data Bilbao y geoBilbao.
+- Primeros datos: límites de barrios y ubicación de los sonómetros de Bilbao
+  (GeoJSON, CC BY 3.0 ES, según
+  <https://datos.gob.es/es/catalogo/l01480209-sonometros-de-la-red-de-bilbao-ubicacion>).
+  Sin descargar ni verificar. No son mediciones de ruido.
 
 ## Preguntas abiertas
-- ¿Hay algún ayuntamiento interesado o es un producto sin cliente todavía?
-- ¿Qué datos abiertos y qué avisos reales se pueden usar?
-- ¿Qué obligaciones aplican (RGPD, accesibilidad, Esquema Nacional de Seguridad)?
-- ¿Dónde deben alojarse los datos?
-- ¿Está de acuerdo `mikelgarduno` con el uso comercial de ideas y diseño del prototipo?
+1. ¿Qué campos adicionales tiene el formulario del trabajador?
+2. ¿Cuánto tiempo se conservan los avisos y los emails?
+3. ¿Qué conjunto de datos con mediciones o estadísticas entra después?

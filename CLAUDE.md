@@ -6,11 +6,12 @@ avisos ciudadanos y datos abiertos, y priorice soluciones.
 Equipo: Iker y Claude, unas 6 h/semana. El objetivo incluye aprender.
 
 ## Fase actual
-Requisitos. No se escribe código de la aplicación hasta aprobar requisitos,
+Historias de usuario (requisitos aprobados). No se escribe código de la aplicación hasta aprobar requisitos,
 historias y arquitectura.
 
-## Stack (preferido, se confirma en arquitectura)
-Next.js, TypeScript, Node, PostgreSQL.
+## Stack
+Frontend Next.js y backend Node/TypeScript separados, PostgreSQL y Docker
+Compose (ADR 0003). Framework del backend sin decidir.
 
 ## Comandos
 Aún no hay. Se añaden cuando exista el proyecto.

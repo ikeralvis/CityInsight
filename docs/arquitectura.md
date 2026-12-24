@@ -12,9 +12,6 @@ Pendiente.
 Pendiente.
 
 ## Preguntas abiertas
-- ¿Frontend y backend como dos aplicaciones separadas o una sola de Next.js?
-  Propuesta inicial, sin aprobar: dos aplicaciones en un mismo repo (Next.js y
-  una API en Node/TypeScript con NestJS), con el backend como monolito modular.
-- ¿Lenguaje del backend? Alternativas: TypeScript, Java, Go, Rust.
-  Propuesta inicial, sin aprobar: TypeScript.
+- ¿Framework del backend: NestJS o Hono? Propuesta, sin aprobar: NestJS.
+- ¿Alojamiento: VPS con Docker Compose o Google Cloud Run?
 - ¿Hace falta PostGIS para agrupar avisos por zona?
