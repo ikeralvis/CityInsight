@@ -29,6 +29,14 @@ Lo común vive en `packages/shared` (reglas y tipos) y `packages/ui` (diseño).
 - **Fase 6:** conseguir los polígonos de los barrios (el CSV oficial no los
   trae).
 
+## Demo en la nube
+Render, plan gratuito (ADR 0014). Se despliega al subir la rama `feat/render`.
+- Portal: https://cityinsight-public.onrender.com
+- Panel: https://cityinsight-backoffice.onrender.com (usuario
+  `admin@example.test`; la contraseña está en el panel de Render, variable
+  `BOOTSTRAP_ADMIN_PASSWORD` del servicio `cityinsight-api`).
+- La base de datos gratuita caduca el 2027-01-23.
+
 ## Pendiente conocido
 - Correo: cada dirección recibe como máximo 5 correos por hora desde el
   formulario público. Antes de publicar hacen falta además el proxy y un
