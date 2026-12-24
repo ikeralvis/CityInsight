@@ -1,14 +1,7 @@
 {
   "meta": {
-    "title": "CityInsight · Enviar un aviso",
+    "title": "CityInsight · Avisos de tu ciudad",
     "description": "Avisa de problemas en la calle desde el móvil, sin registrarte."
-  },
-  "page": {
-    "heading": "¿Qué pasa en tu calle?",
-    "lead": "Cuéntalo en un minuto, sin registrarte. Tu aviso ayuda a decidir qué arreglar primero.",
-    "skip": "Ir al formulario",
-    "emergency": "Si hay peligro para las personas, llama al 112.",
-    "demo": "Proyecto de demostración. No es un servicio del Ayuntamiento de Bilbao."
   },
   "form": {
     "category": "Elige lo que mejor encaje",
@@ -57,5 +50,59 @@
     "traffic": "Movilidad y tráfico",
     "green_areas": "Zonas verdes y parques",
     "other": "Otros"
+  },
+  "page": {
+    "heading": "Enviar un aviso",
+    "lead": "Cuéntalo en un minuto, sin registrarte. Tu aviso ayuda a decidir qué arreglar primero."
+  },
+  "site": {
+    "skip": "Saltar al contenido",
+    "menu": "Secciones",
+    "home": "Inicio",
+    "report": "Enviar aviso",
+    "actions": "Qué se hace",
+    "emergency": "Si hay peligro para las personas, llama al 112.",
+    "demo": "Proyecto de demostración. No es un servicio del Ayuntamiento de Bilbao."
+  },
+  "home": {
+    "heading": "¿Qué pasa en tu calle?",
+    "lead": "Avisa de lo que falla en tu barrio y mira qué se está haciendo para arreglarlo.",
+    "how": "Cómo funciona",
+    "start": "Enviar un aviso",
+    "doing": "Qué se está haciendo",
+    "all": "Ver todas las actuaciones",
+    "none": "Todavía no hay actuaciones publicadas.",
+    "failed": "No se han podido cargar las actuaciones.",
+    "steps": {
+      "tell": {
+        "title": "Cuéntalo",
+        "text": "Elige el tipo de problema, marca el lugar y descríbelo. No hace falta cuenta."
+      },
+      "review": {
+        "title": "Se revisa",
+        "text": "El personal municipal lo revisa junto a otros avisos para decidir qué atender."
+      },
+      "follow": {
+        "title": "Te enteras",
+        "text": "Si dejas tu email, te avisamos cada vez que cambie su estado."
+      }
+    }
+  },
+  "actions": {
+    "heading": "Qué se está haciendo",
+    "lead": "Actuaciones que el ayuntamiento ha decidido publicar.",
+    "ongoing": "En marcha",
+    "done": "Resueltas",
+    "none": "No hay actuaciones en este apartado.",
+    "failed": "No se han podido cargar las actuaciones.",
+    "start": "Enviar un aviso",
+    "title": "{category} en {zone}",
+    "updated": "Actualizado el {date}",
+    "simulated": "Ejemplo simulado"
+  },
+  "statuses": {
+    "in_review": "En revisión",
+    "accepted": "Aceptado",
+    "resolved": "Resuelto"
   }
 }

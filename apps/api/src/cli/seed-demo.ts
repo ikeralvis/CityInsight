@@ -1,7 +1,7 @@
 // Replaces the simulated reports with a fresh set around Bilbao. Real ones are untouched.
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { AppModule } from '../app.module.js';
 import { DB, type Database } from '../db/db.module.js';
 import { categories, reports } from '../db/schema.js';
@@ -47,5 +47,20 @@ await db.insert(reports).values(
     createdAt: new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000),
   })),
 );
+// Some invented actions, so the public page has something to show. Marked as simulated there too.
+const PUBLISHED: [description: string, zone: string, note: string][] = [
+  ['Dos farolas fundidas en la acera', 'Indautxu', 'El equipo de alumbrado revisará las luminarias esta semana.'],
+  ['Calle muy oscura por la noche', 'Abando', 'Se va a reforzar la iluminación del tramo.'],
+  ['Semáforo que apenas da tiempo a cruzar', 'Basurto', 'Movilidad está revisando los tiempos del cruce.'],
+  ['Ascensor público averiado', 'Santutxu', 'Avisada la empresa de mantenimiento.'],
+  ['Papeleras sin vaciar en el paseo', 'Deusto', 'Se ha ajustado la frecuencia de recogida.'],
+  ['Ramas caídas sobre el camino', 'Begoña', 'Camino despejado.'],
+];
+for (const [description, publicZone, publicNote] of PUBLISHED) {
+  await db
+    .update(reports)
+    .set({ publicZone, publicNote, publishedAt: new Date() })
+    .where(and(eq(reports.description, description), eq(reports.isSimulated, true)));
+}
 await app.close();
 console.log(`${DEMO.length} avisos simulados creados.`);

@@ -37,6 +37,11 @@ export const reports = pgTable(
     authorId: uuid('author_id').references((): AnyPgColumn => users.id),
     observedUrgency: urgency('observed_urgency'),
     actionTaken: text('action_taken'),
+    // Written by staff for the public page (HU-16). Empty means not published.
+    publicZone: text('public_zone'),
+    publicNote: text('public_note'),
+    publishedAt: timestamp('published_at', { withTimezone: true }),
+    publishedBy: uuid('published_by').references((): AnyPgColumn => users.id, { onDelete: 'set null' }),
   },
   (table) => [index('report_location_idx').using('gist', table.location)],
 );

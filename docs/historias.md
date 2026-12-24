@@ -157,15 +157,20 @@ Como gestor, quiero saber si un indicador es normal o preocupante.
 Requisitos: RF-19
 - Cada indicador muestra normal, atención o crítico, con texto además de color.
 
+### HU-16 — Saber qué se está haciendo
+Como ciudadano, quiero ver las actuaciones en marcha.
+Requisitos: RF-17
+- Dado un aviso revisado, cuando el gestor publica zona y texto, entonces
+  aparece en la página pública con categoría, estado y fecha.
+- Nada de lo que escribió el ciudadano se publica.
+- Dado un aviso sin revisar o descartado, entonces no aparece.
+- Cuando el gestor lo retira, entonces deja de verse.
+
 ## Propuestas (sin aprobar)
 
 ### HU-15 — Ver mis avisos
 Como ciudadano registrado, quiero ver mis avisos y su estado.
 Requisitos: RF-16
-
-### HU-16 — Saber qué se está haciendo
-Como ciudadano, quiero ver las actuaciones en marcha.
-Requisitos: RF-17. Necesita antes HU-11 (cambiar estados).
 
 ## Origen
 No venían de la entrevista y se aprobaron con las historias: campos del

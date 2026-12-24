@@ -120,6 +120,38 @@ describe('HU-11 report status', () => {
   });
 });
 
+describe('HU-16 public actions', () => {
+  const publish = (id: string, body: object) => http().post(`/api/reports/${id}/publication`).set('cookie', cookie).send(body);
+  const actions = async () => (await http().get('/api/public/actions').expect(200)).body as Record<string, unknown>[];
+  const published = async () => (await actions()).filter((a) => a['categorySlug'] === 'e2e-alerts');
+  const text = { zone: 'Zona de prueba', note: 'Texto del gestor' };
+
+  test('publishes only what staff wrote, once the report has been reviewed', async () => {
+    await add({ description: 'secreto del ciudadano', email: 'vecino@example.test' });
+    const id = added.at(-1)!;
+    await publish(id, text).expect(409);
+    await changeReport(id, 'in_review').expect(200);
+    await publish(id, { zone: '', note: 'x' }).expect(400);
+    await publish(id, text).expect(200);
+    const [action] = await published();
+    expect(Object.keys(action!).sort()).toEqual(['categorySlug', 'isSimulated', 'note', 'publishedAt', 'status', 'zone']);
+    expect(action).toMatchObject({ ...text, status: 'in_review' });
+
+    await changeReport(id, 'discarded').expect(200);
+    expect(await published()).toEqual([]);
+  });
+
+  test('can be withdrawn, and only staff can publish', async () => {
+    await add({ status: 'accepted' });
+    const id = added.at(-1)!;
+    await http().post(`/api/reports/${id}/publication`).send(text).expect(401);
+    await publish(id, text).expect(200);
+    expect(await published()).toHaveLength(1);
+    await http().post(`/api/reports/${id}/publication/withdraw`).set('cookie', cookie).expect(200);
+    expect(await published()).toEqual([]);
+  });
+});
+
 describe('HU-17 alert status', () => {
   test('is followed until closed, then only new reports raise it again', async () => {
     expect(await alert()).toMatchObject({ status: 'new' });

@@ -16,6 +16,11 @@ export class PublicReportsController {
     return this.reports.listCategories();
   }
 
+  @Get('actions')
+  actions() {
+    return this.reports.publicActions();
+  }
+
   @Post('reports')
   @UseGuards(ThrottlerGuard)
   @UseInterceptors(PhotoUpload)

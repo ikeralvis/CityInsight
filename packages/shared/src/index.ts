@@ -125,6 +125,29 @@ export interface StatusChange {
 
 export interface ReportDetail extends ReportSummary {
   history: StatusChange[];
+  publication: Publication | null;
+}
+
+/** Only reports someone has looked at can be published; discarded ones never show (ADR 0012). */
+export const PUBLISHABLE_STATUSES: readonly ReportStatus[] = ['in_review', 'accepted', 'resolved'];
+
+/** What staff write for the public. Nothing from the citizen is copied into it. */
+export const publicationSchema = z.object({
+  zone: z.string().trim().min(1).max(80),
+  note: z.string().trim().min(1).max(500),
+});
+
+export type PublicationInput = z.infer<typeof publicationSchema>;
+
+export interface Publication extends PublicationInput {
+  publishedAt: string;
+}
+
+/** One entry of GET /api/public/actions: everything the public learns about a report. */
+export interface PublicAction extends Publication {
+  categorySlug: string;
+  status: ReportStatus;
+  isSimulated: boolean;
 }
 
 export const ALERT_STATUSES = ['new', 'acknowledged', 'in_action', 'closed'] as const;

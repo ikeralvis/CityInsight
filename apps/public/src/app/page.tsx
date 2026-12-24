@@ -1,29 +1,48 @@
+import { Alert, Card } from '@cityinsight/ui';
 import { getTranslations } from 'next-intl/server';
-import { ReportForm } from './report-form';
+import Link from 'next/link';
+import { ActionList, loadActions } from './actions';
+import { reportButton, Site, Title } from './site';
 
-export default async function Page() {
-  const t = await getTranslations('page');
+export default async function HomePage() {
+  const t = await getTranslations('home');
+  const actions = await loadActions();
+
   return (
-    <>
-      <a href="#report" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[1100] focus:rounded-control focus:bg-surface focus:px-4 focus:py-3 focus:font-medium">
-        {t('skip')}
-      </a>
-      <header className="bg-primary px-4 pt-6 pb-24 text-white sm:pb-28">
-        <div className="mx-auto flex max-w-2xl flex-col gap-10">
-          <p className="font-display text-lg font-semibold">CityInsight</p>
-          <div className="flex flex-col gap-3">
-            <h1 className="font-display text-4xl leading-tight font-bold tracking-tight text-balance sm:text-5xl">{t('heading')}</h1>
-            <p className="max-w-md text-base leading-7">{t('lead')}</p>
-          </div>
-        </div>
-      </header>
-      <main id="report" tabIndex={-1} className="relative mx-auto -mt-16 w-full max-w-2xl px-3 sm:-mt-20">
-        <ReportForm />
-      </main>
-      <footer className="mx-auto max-w-2xl px-4 py-8 text-sm leading-6 text-muted">
-        <p>{t('emergency')}</p>
-        <p>{t('demo')}</p>
-      </footer>
-    </>
+    <Site current="home" band={<Title title={t('heading')} lead={t('lead')} />}>
+      <Card className="flex flex-col gap-6 shadow-lg sm:p-8">
+        <h2 className="font-display text-2xl font-semibold">{t('how')}</h2>
+        {/* A real sequence, so it is numbered. */}
+        <ol className="flex flex-col">
+          {(['tell', 'review', 'follow'] as const).map((step, i) => (
+            <li key={step} className="relative flex gap-4 pb-6 last:pb-0">
+              {i < 2 && <span aria-hidden className="absolute top-8 bottom-0 left-4 w-px bg-line" />}
+              <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft font-semibold text-primary">{i + 1}</span>
+              <div className="flex flex-col gap-1">
+                <h3 className="font-semibold">{t(`steps.${step}.title`)}</h3>
+                <p className="leading-7 text-muted">{t(`steps.${step}.text`)}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <Link href="/aviso" className={reportButton()}>{t('start')}</Link>
+      </Card>
+
+      <section aria-labelledby="doing" className="flex flex-col gap-4 px-1">
+        <h2 id="doing" className="font-display text-2xl font-semibold">{t('doing')}</h2>
+        {actions === null ? (
+          <Alert tone="danger">{t('failed')}</Alert>
+        ) : actions.length === 0 ? (
+          <p className="text-muted">{t('none')}</p>
+        ) : (
+          <>
+            <Card>
+              <ActionList actions={actions.slice(0, 3)} />
+            </Card>
+            <Link href="/actuaciones" className="flex min-h-11 items-center self-start font-medium text-primary underline">{t('all')}</Link>
+          </>
+        )}
+      </section>
+    </Site>
   );
 }

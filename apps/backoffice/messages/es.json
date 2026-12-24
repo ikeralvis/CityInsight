@@ -220,5 +220,20 @@
     },
     "history": "Historial",
     "created": "Recibido el {date}"
+  },
+  "publication": {
+    "heading": "Información pública",
+    "help": "Esto lo verá cualquiera. No incluyas nombres, direcciones exactas ni datos de personas.",
+    "zone": "Zona aproximada (barrio)",
+    "note": "Qué se está haciendo",
+    "publish": "Publicar",
+    "update": "Actualizar",
+    "withdraw": "Retirar",
+    "reviewFirst": "Pasa el aviso a revisión para poder publicarlo.",
+    "discarded": "Los avisos descartados no se publican.",
+    "saved": "Publicado.",
+    "withdrawn": "Retirado.",
+    "missing": "Escribe la zona y el texto.",
+    "failed": "No se ha podido guardar."
   }
 }

@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import { AppShell } from '../../app-shell';
 import { STATUS_TONES } from '../../report-status';
 import { useSession } from '../../session';
+import { PublicationCard } from './publication';
 
 export default function ReportPage() {
   const t = useTranslations('report');
@@ -93,6 +94,7 @@ export default function ReportPage() {
                 </Button>
               ))}
             </Card>
+            <PublicationCard report={report} onChange={setReport} />
             <Card className="flex flex-col gap-3">
               <SectionTitle>{t('history')}</SectionTitle>
               <ol className="flex flex-col gap-3 text-sm">

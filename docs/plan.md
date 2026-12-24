@@ -19,16 +19,13 @@ Lo común vive en `packages/shared` (reglas y tipos) y `packages/ui` (diseño).
 | 1. Del aviso al gestor | Formulario | Acceso y lista | Avisos y sesiones (HU-01, 06, 08) | Hecha |
 | 2. Completar el aviso | Foto y correo | Trabajador y cuentas | HU-02 a 05 | Hecha |
 | 3. Vigilar y gestionar | Portal accesible | Design system, inicio, alertas, mapa, estados | HU-11, 13, 14, 17, 18 | Hecha |
-| 4. Portal completo | Inicio y bienvenida, actuaciones en marcha | Qué se publica de cada aviso | HU-16 | Siguiente |
-| 5. Cuentas de ciudadano | Acceso y mis avisos | | HU-15 | Falta decidir |
+| 4. Portal completo | Inicio y bienvenida, actuaciones en marcha | Publicar cada actuación | HU-16 | Hecha |
+| 5. Cuentas de ciudadano | Acceso y mis avisos | | HU-15 | Siguiente, falta decidir |
 | 6. Analizar | Informes públicos | Barrios, prioridad, informes | HU-07, 09, 10, 12 | Pendiente |
 | 7. Publicar | | | Proxy, HTTPS, CI, pruebas de extremo a extremo, plazos de conservación | Pendiente |
 | MVP 2 | Chatbot | Propuestas de mejora | IA (ADR 0005) | Aplazado |
 
 ## Antes de cada fase
-- **Fase 4:** decidir qué se publica. Propuesta: categoría, zona aproximada,
-  estado y un texto escrito por el gestor; nunca la descripción, la foto ni el
-  email del ciudadano.
 - **Fase 5:** decidir cómo se entra. Propuesta: enlace por correo, sin
   contraseña; guardar solo el email.
 - **Fase 6:** conseguir los polígonos de los barrios (el CSV oficial no los

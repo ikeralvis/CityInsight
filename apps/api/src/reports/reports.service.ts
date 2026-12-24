@@ -1,16 +1,19 @@
 import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
+  PUBLISHABLE_STATUSES,
   REPORT_TRANSITIONS,
   type Category,
   type CreatedReport,
   type CreateReport,
   type CreateWorkerReport,
+  type PublicAction,
+  type PublicationInput,
   type ReportDetail,
   type ReportFilters,
   type ReportStatus,
   type ReportSummary,
 } from '@cityinsight/shared';
-import { and, asc, desc, eq, sql, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, sql, type SQL } from 'drizzle-orm';
 import { DB, type Database } from '../db/db.module.js';
 import { categories, reports, statusChanges, users } from '../db/schema.js';
 import { Mailer } from '../mail/mailer.js';
@@ -86,7 +89,16 @@ export class ReportsService {
       .leftJoin(users, eq(users.id, statusChanges.userId))
       .where(eq(statusChanges.reportId, id))
       .orderBy(asc(statusChanges.id));
-    return { ...report, history: history.map((h) => ({ ...h, at: h.at.toISOString() })) };
+    const [published] = await this.db
+      .select({ zone: reports.publicZone, note: reports.publicNote, publishedAt: reports.publishedAt })
+      .from(reports)
+      .where(eq(reports.id, id));
+    const { zone, note, publishedAt } = published!;
+    return {
+      ...report,
+      history: history.map((h) => ({ ...h, at: h.at.toISOString() })),
+      publication: zone && note && publishedAt ? { zone, note, publishedAt: publishedAt.toISOString() } : null,
+    };
   }
 
   /** Records who and when (HU-11) and tells the citizen, if they left an email (HU-03). */
@@ -102,6 +114,41 @@ export class ReportsService {
     });
     if (email) void this.mailer.statusChanged(email, id, to);
     return this.detail(id);
+  }
+
+  async publish(id: string, { zone, note }: PublicationInput, userId: string): Promise<ReportDetail> {
+    const updated = await this.db
+      .update(reports)
+      .set({ publicZone: zone, publicNote: note, publishedAt: new Date(), publishedBy: userId })
+      .where(and(eq(reports.id, id), inArray(reports.status, [...PUBLISHABLE_STATUSES])))
+      .returning({ id: reports.id });
+    const report = await this.detail(id);
+    if (updated.length === 0) throw new ConflictException();
+    return report;
+  }
+
+  async unpublish(id: string): Promise<ReportDetail> {
+    await this.db.update(reports).set({ publicZone: null, publicNote: null, publishedAt: null, publishedBy: null }).where(eq(reports.id, id));
+    return this.detail(id);
+  }
+
+  /** The columns are listed one by one: nothing else about a report is public (ADR 0012). */
+  async publicActions(): Promise<PublicAction[]> {
+    const rows = await this.db
+      .select({
+        categorySlug: categories.slug,
+        status: reports.status,
+        zone: reports.publicZone,
+        note: reports.publicNote,
+        publishedAt: reports.publishedAt,
+        isSimulated: reports.isSimulated,
+      })
+      .from(reports)
+      .innerJoin(categories, eq(categories.id, reports.categoryId))
+      .where(and(isNotNull(reports.publishedAt), inArray(reports.status, [...PUBLISHABLE_STATUSES])))
+      .orderBy(desc(reports.publishedAt))
+      .limit(100);
+    return rows.map((r) => ({ ...r, zone: r.zone!, note: r.note!, publishedAt: r.publishedAt!.toISOString() }));
   }
 
   /** Newest first. Capped until the list is paginated. */
