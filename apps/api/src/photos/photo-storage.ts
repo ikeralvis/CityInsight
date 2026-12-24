@@ -6,6 +6,8 @@ import sharp from 'sharp';
 
 const ACCEPTED = new Set(['jpeg', 'png', 'webp']);
 const MAX_SIDE = 2000;
+/** A small file can declare a huge image and exhaust memory when decoded. Above any phone photo. */
+const MAX_PIXELS = 50_000_000;
 
 /**
  * Local disk for now. Moving to object storage (e.g. for Cloud Run) only changes this class.
@@ -18,7 +20,7 @@ export class PhotoStorage {
   async save(input: Buffer): Promise<string> {
     let output: Buffer;
     try {
-      const image = sharp(input);
+      const image = sharp(input, { limitInputPixels: MAX_PIXELS });
       const { format } = await image.metadata();
       if (!format || !ACCEPTED.has(format)) throw new Error('format');
       output = await image

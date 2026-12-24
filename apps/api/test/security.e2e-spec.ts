@@ -1,3 +1,6 @@
+import { setPasswordSchema } from '@cityinsight/shared';
+import sharp from 'sharp';
+import { PhotoStorage } from '../src/photos/photo-storage.js';
 // Staff sessions are JWT signed by the API (ADR 0015).
 import 'reflect-metadata';
 import type { NestExpressApplication } from '@nestjs/platform-express';
@@ -66,4 +69,20 @@ it('sends protective headers', async () => {
   expect(res.headers['x-content-type-options']).toBe('nosniff');
   expect(res.headers['content-security-policy']).toContain("frame-ancestors 'none'");
   expect(res.headers['x-powered-by']).toBeUndefined();
+});
+
+describe('contraseñas y cargas', () => {
+  it.each(['corta123', 'password123456', 'aaaaaaaaaaaaaa', 'Bilbao2026!!!!'])('rechaza %s', (password) => {
+    expect(setPasswordSchema.safeParse({ token: 'x', password }).success).toBe(false);
+  });
+
+  it.each(['cuatro gatos verdes', 'test-only-password'])('admite %s', (password) => {
+    expect(setPasswordSchema.safeParse({ token: 'x', password }).success).toBe(true);
+  });
+
+  it('rechaza una imagen pequeña en bytes y enorme en píxeles', async () => {
+    const bomb = await sharp({ create: { width: 8000, height: 8000, channels: 3, background: '#000' } }).png().toBuffer();
+    expect(bomb.length).toBeLessThan(1024 * 1024);
+    await expect(new PhotoStorage().save(bomb)).rejects.toThrow();
+  });
 });

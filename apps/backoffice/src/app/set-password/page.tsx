@@ -1,6 +1,6 @@
 'use client';
 
-import { PASSWORD_MIN_LENGTH } from '@cityinsight/shared';
+import { isWeakPassword, PASSWORD_MIN_LENGTH } from '@cityinsight/shared';
 import { Alert, Button, buttonVariants, Field, Input } from '@cityinsight/ui';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -9,12 +9,13 @@ import { AuthScreen } from '../app-shell';
 
 export default function SetPasswordPage() {
   const t = useTranslations('password');
-  const [state, setState] = useState<'idle' | 'done' | 'invalid' | 'short' | 'failed'>('idle');
+  const [state, setState] = useState<'idle' | 'done' | 'invalid' | 'short' | 'weak' | 'failed'>('idle');
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const password = String(new FormData(event.currentTarget).get('password'));
     if (password.length < PASSWORD_MIN_LENGTH) return setState('short');
+    if (isWeakPassword(password)) return setState('weak');
     const token = window.location.hash.slice(1);
     try {
       const res = await fetch('/api/auth/set-password', {

@@ -133,13 +133,14 @@
   },
   "password": {
     "heading": "Elige tu contraseña",
-    "password": "Contraseña (mínimo 10 caracteres)",
+    "password": "Contraseña (mínimo 12 caracteres)",
     "submit": "Guardar",
     "done": "Contraseña guardada.",
     "login": "Ir a iniciar sesión",
     "invalid": "El enlace no es válido o ha caducado. Pide otra invitación.",
-    "short": "La contraseña es demasiado corta.",
-    "failed": "No se ha podido guardar. Inténtalo de nuevo."
+    "short": "La contraseña necesita 12 caracteres o más.",
+    "failed": "No se ha podido guardar. Inténtalo de nuevo.",
+    "weak": "Esa contraseña es fácil de adivinar. Prueba con varias palabras que no tengan relación entre sí."
   },
   "home": {
     "heading": "Inicio",

@@ -5,6 +5,11 @@ async function forward(request: NextRequest, { params }: { params: Promise<{ pat
   const { path } = await params;
   if (path.some((segment) => !/^[a-z0-9-]+$/i.test(segment))) return new Response(null, { status: 404 });
 
+  // SameSite=Lax still lets another port or subdomain of the same site post with
+  // the session cookie. Browsers say where a request comes from: only ours may write.
+  const from = request.headers.get('sec-fetch-site');
+  if (request.method !== 'GET' && from && from !== 'same-origin') return new Response(null, { status: 403 });
+
   // A 5 MB photo plus the fields; the API enforces the exact limit.
   if (Number(request.headers.get('content-length') ?? 0) > 6 * 1024 * 1024) return new Response(null, { status: 413 });
 

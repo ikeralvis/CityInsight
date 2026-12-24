@@ -27,7 +27,18 @@ export type CreateWorkerReport = z.infer<typeof createWorkerReportSchema>;
 export const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
 export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 
-export const PASSWORD_MIN_LENGTH = 10;
+export const PASSWORD_MIN_LENGTH = 12;
+
+// Length and a blocklist rather than "one capital, one symbol" rules (NIST SP 800-63B).
+const COMMON_PASSWORD_PARTS = ['password', 'contraseña', 'contrasena', '123456', '654321', 'qwerty', 'asdfgh', 'abcdef', 'iloveyou', 'bienvenido', 'cityinsight', 'bilbao', 'athletic', 'ayuntamiento'];
+
+/** True for a password that is long enough and still easy to guess. */
+export function isWeakPassword(password: string) {
+  const value = password.toLowerCase();
+  // What is left after removing the obvious words, digits and symbols.
+  const rest = COMMON_PASSWORD_PARTS.reduce((text, part) => text.replaceAll(part, ''), value).replace(/[^a-zñáéíóú]/g, '');
+  return new Set(value).size < 5 || (COMMON_PASSWORD_PARTS.some((part) => value.includes(part)) && rest.length < 6);
+}
 
 export const createUserSchema = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email()),
@@ -38,7 +49,11 @@ export type CreateUser = z.infer<typeof createUserSchema>;
 
 export const setPasswordSchema = z.object({
   token: z.string().min(1).max(200),
-  password: z.string().min(PASSWORD_MIN_LENGTH).max(200),
+  password: z
+    .string()
+    .min(PASSWORD_MIN_LENGTH)
+    .max(200)
+    .refine((value) => !isWeakPassword(value)),
 });
 
 export interface UserSummary {
