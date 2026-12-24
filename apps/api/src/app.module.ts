@@ -1,0 +1,17 @@
+import { Module } from '@nestjs/common';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { DbModule } from './db/db.module.js';
+import { ReportsModule } from './reports/reports.module.js';
+
+const ONE_HOUR_MS = 60 * 60 * 1000;
+
+@Module({
+  imports: [
+    ThrottlerModule.forRootAsync({
+      useFactory: () => [{ ttl: ONE_HOUR_MS, limit: Number(process.env.REPORT_RATE_LIMIT ?? 5) }],
+    }),
+    DbModule,
+    ReportsModule,
+  ],
+})
+export class AppModule {}

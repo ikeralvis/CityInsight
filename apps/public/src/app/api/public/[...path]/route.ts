@@ -1,0 +1,27 @@
+import type { NextRequest } from 'next/server';
+
+// Forwards ONLY /api/public/* to the API, so internal routes are unreachable from here.
+// Read at runtime (not build time), so the same image works anywhere.
+async function forward(request: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
+  const { path } = await params;
+  if (path.some((segment) => !/^[a-z0-9-]+$/i.test(segment))) return new Response(null, { status: 404 });
+
+  const headers = new Headers({ 'content-type': request.headers.get('content-type') ?? 'application/json' });
+  // Next sets this from the socket when absent. A production deployment needs a
+  // reverse proxy that overwrites it, otherwise clients can spoof their IP.
+  const clientIp = request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim();
+  if (clientIp) headers.set('x-forwarded-for', clientIp);
+
+  const response = await fetch(`${process.env.API_URL ?? 'http://localhost:3001'}/api/public/${path.join('/')}`, {
+    method: request.method,
+    headers,
+    body: request.method === 'GET' ? undefined : await request.text(),
+    cache: 'no-store',
+  });
+  return new Response(response.body, {
+    status: response.status,
+    headers: { 'content-type': response.headers.get('content-type') ?? 'application/json' },
+  });
+}
+
+export { forward as GET, forward as POST };

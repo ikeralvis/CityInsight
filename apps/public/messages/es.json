@@ -1,0 +1,39 @@
+{
+  "meta": { "title": "CityInsight · Enviar un aviso" },
+  "page": {
+    "heading": "Enviar un aviso",
+    "demo": "Proyecto de demostración. No es un servicio del Ayuntamiento de Bilbao."
+  },
+  "form": {
+    "category": "Categoría",
+    "chooseCategory": "Elige una categoría",
+    "description": "Qué ocurre",
+    "location": "Dónde ocurre",
+    "locationHelp": "Toca el mapa para marcar el punto, o mueve el mapa y usa el botón del centro.",
+    "useGps": "Usar mi ubicación",
+    "useCenter": "Marcar el centro del mapa",
+    "selected": "Punto marcado: {lat}, {lng}",
+    "noPoint": "Aún no has marcado ningún punto.",
+    "gpsError": "No se ha podido obtener tu ubicación. Marca el punto en el mapa.",
+    "submit": "Enviar aviso",
+    "sending": "Enviando…",
+    "sent": "Aviso recibido. Referencia: {id}",
+    "another": "Enviar otro aviso",
+    "missing": "Revisa estos campos: {fields}",
+    "rateLimited": "Has enviado demasiados avisos. Espera un rato antes de enviar otro.",
+    "failed": "No se ha podido enviar. Inténtalo de nuevo.",
+    "noCategories": "El servicio no está disponible ahora mismo. Vuelve a intentarlo más tarde."
+  },
+  "fields": { "categoryId": "categoría", "description": "descripción", "location": "ubicación" },
+  "categories": {
+    "safety": "Seguridad",
+    "accessibility": "Accesibilidad",
+    "streets": "Calles y pavimento",
+    "lighting": "Alumbrado",
+    "cleaning": "Limpieza y residuos",
+    "noise": "Ruido",
+    "traffic": "Movilidad y tráfico",
+    "green_areas": "Zonas verdes y parques",
+    "other": "Otros"
+  }
+}
