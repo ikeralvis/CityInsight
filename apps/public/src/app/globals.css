@@ -1,0 +1,19 @@
+@import 'tailwindcss';
+@import '@cityinsight/ui/theme.css';
+@source '../../../../packages/ui/src';
+
+@theme inline {
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-display: var(--font-title), var(--font-body), system-ui, sans-serif;
+}
+
+body {
+  @apply bg-subtle text-ink antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}

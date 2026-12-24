@@ -1,156 +1,126 @@
 'use client';
 
-import { REPORT_STATUSES, type Category, type ReportStatus, type ReportSummary } from '@cityinsight/shared';
+import type { DashboardSummary, ReportSummary } from '@cityinsight/shared';
 import {
   Alert,
   Badge,
-  Field,
-  Input,
+  buttonVariants,
   PageHeader,
-  Select,
+  SectionTitle,
+  StatCard,
   Table,
   TableBody,
   TableHead,
   Td,
+  Text,
   Th,
-  type Tone,
 } from '@cityinsight/ui';
 import { useFormatter, useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { AppShell } from './app-shell';
 import { useSession } from './session';
 
-const STATUS_TONES: Record<ReportStatus, Tone> = {
-  received: 'neutral',
-  in_review: 'warning',
-  accepted: 'info',
-  resolved: 'success',
-  discarded: 'neutral',
-};
+const REFRESH_MS = 60_000;
 
-const NO_FILTERS = { categoryId: '', status: '', from: '', to: '' };
-
-export default function ReportsPage() {
-  const t = useTranslations('reports');
-  const statusName = useTranslations('statuses');
+export default function HomePage() {
+  const t = useTranslations('home');
   const categoryName = useTranslations('categories');
+  const statusName = useTranslations('statuses');
   const format = useFormatter();
   const router = useRouter();
-  const urgencyName = useTranslations('urgencies');
   const user = useSession();
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [filters, setFilters] = useState(NO_FILTERS);
-  const [reports, setReports] = useState<ReportSummary[] | null>(null);
-  const [error, setError] = useState<'forbidden' | 'failed' | null>(null);
-
-  useEffect(() => {
-    fetch('/api/public/categories')
-      .then((res) => (res.ok ? (res.json() as Promise<Category[]>) : []))
-      .then(setCategories)
-      .catch(() => setCategories([]));
-  }, []);
-
-  useEffect(() => {
-    const abort = new AbortController();
-    const query = new URLSearchParams(Object.entries(filters).filter(([, value]) => value));
-    fetch(`/api/reports?${query}`, { signal: abort.signal })
-      .then(async (res) => {
-        if (res.status === 401) return router.replace('/login');
-        if (!res.ok) return setError(res.status === 403 ? 'forbidden' : 'failed');
-        setError(null);
-        setReports((await res.json()) as ReportSummary[]);
-      })
-      .catch(() => {
-        if (!abort.signal.aborted) setError('failed');
-      });
-    return () => abort.abort();
-  }, [filters, router]);
+  const [summary, setSummary] = useState<DashboardSummary | null>(null);
+  const [latest, setLatest] = useState<ReportSummary[]>([]);
+  const [failed, setFailed] = useState(false);
 
   // Workers cannot see reports: their home is the form.
   useEffect(() => {
     if (user?.role === 'worker') router.replace('/new');
   }, [user, router]);
 
-  const set = (name: keyof typeof NO_FILTERS) => (event: { target: { value: string } }) =>
-    setFilters((current) => ({ ...current, [name]: event.target.value }));
+  useEffect(() => {
+    if (!user || user.role === 'worker') return;
+    async function load() {
+      try {
+        const [a, b] = await Promise.all([fetch('/api/dashboard'), fetch('/api/reports')]);
+        if (!a.ok || !b.ok) return setFailed(true);
+        setSummary((await a.json()) as DashboardSummary);
+        setLatest(((await b.json()) as ReportSummary[]).slice(0, 5));
+        setFailed(false);
+      } catch {
+        setFailed(true);
+      }
+    }
+    void load();
+    const timer = setInterval(load, REFRESH_MS);
+    return () => clearInterval(timer);
+  }, [user]);
+
+  const date = (iso: string) => format.dateTime(new Date(iso), { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Madrid' });
 
   return (
     <AppShell user={user}>
-      <PageHeader title={t('heading')} description={reports && !error ? <span aria-live="polite">{t('count', { count: reports.length })}</span> : undefined} />
-      {error ? (
-        <Alert tone="danger">{t(error)}</Alert>
-      ) : (
+      <PageHeader
+        title={t('heading')}
+        description={t('lead')}
+        actions={<Link href="/map" className={buttonVariants({ variant: 'secondary' })}>{t('openMap')}</Link>}
+      />
+      {failed && <Alert tone="danger">{t('failed')}</Alert>}
+      {summary && (
         <>
-          <div className="flex flex-wrap gap-3">
-            <Field label={t('category')} htmlFor="category" className="w-52">
-              <Select id="category" value={filters.categoryId} onChange={set('categoryId')}>
-                <option value="">{t('all')}</option>
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>{categoryName(c.slug)}</option>
-                ))}
-              </Select>
-            </Field>
-            <Field label={t('status')} htmlFor="status" className="w-44">
-              <Select id="status" value={filters.status} onChange={set('status')}>
-                <option value="">{t('all')}</option>
-                {REPORT_STATUSES.map((s) => (
-                  <option key={s} value={s}>{statusName(s)}</option>
-                ))}
-              </Select>
-            </Field>
-            <Field label={t('from')} htmlFor="from" className="w-40">
-              <Input id="from" type="date" value={filters.from} onChange={set('from')} />
-            </Field>
-            <Field label={t('to')} htmlFor="to" className="w-40">
-              <Input id="to" type="date" value={filters.to} onChange={set('to')} />
-            </Field>
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
+            <StatCard label={t('open')} value={summary.open} hint={t('simulatedCount', { count: summary.simulatedOpen })} />
+            <StatCard label={t('new')} value={summary.newLast7Days} />
+            <StatCard label={t('alerts')} value={summary.alerts.length} hint={t('rule')} />
           </div>
-          {reports && (
+
+          <section aria-labelledby="alerts" className="flex flex-col gap-3">
+            <SectionTitle id="alerts">{t('activeAlerts')}</SectionTitle>
+            {summary.alerts.length === 0 && <Text muted>{t('noAlerts')}</Text>}
+            <ul className="grid gap-3 lg:grid-cols-2">
+              {summary.alerts.map((a) => (
+                <li key={a.categoryId}>
+                  <Alert tone="warning" title={t('alertTitle', { category: categoryName(a.categorySlug), count: a.count })}>
+                    <p>
+                      {t('alertDetail', { date: date(a.latestAt) })}
+                      {a.simulated > 0 && ` · ${t('simulatedCount', { count: a.simulated })}`}
+                    </p>
+                    <Link href={`/reports?categoryId=${a.categoryId}`} className="font-medium underline">
+                      {t('seeReports', { category: categoryName(a.categorySlug) })}
+                    </Link>
+                  </Alert>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section aria-labelledby="latest" className="flex flex-col gap-3">
+            <SectionTitle id="latest">{t('latest')}</SectionTitle>
             <Table>
               <TableHead>
                 <tr>
                   <Th>{t('description')}</Th>
                   <Th>{t('category')}</Th>
                   <Th>{t('date')}</Th>
-                  <Th>{t('location')}</Th>
                   <Th>{t('status')}</Th>
                 </tr>
               </TableHead>
               <TableBody>
-                {reports.map((r) => (
-                  <tr key={r.id} className="hover:bg-subtle">
+                {latest.map((r) => (
+                  <tr key={r.id}>
                     <Td>
-                      <div className="flex flex-col items-start gap-1">
-                        <span className="font-medium">{r.description}</span>
-                        {r.isSimulated && <Badge tone="warning">{t('simulated')}</Badge>}
-                        {r.fromWorker && (
-                          <span className="text-xs text-muted">
-                            {t('worker')}
-                            {r.observedUrgency && ` · ${t('urgency', { value: urgencyName(r.observedUrgency) })}`}
-                            {r.actionTaken && ` · ${t('actionTaken', { value: r.actionTaken })}`}
-                          </span>
-                        )}
-                        {r.hasPhoto && (
-                          <a href={`/api/reports/${r.id}/photo`} target="_blank" rel="noreferrer" className="text-xs font-medium text-primary underline">
-                            {t('photo')}
-                          </a>
-                        )}
-                      </div>
+                      {r.description} {r.isSimulated && <Badge tone="warning">{t('simulated')}</Badge>}
                     </Td>
                     <Td>{categoryName(r.categorySlug)}</Td>
-                    <Td className="whitespace-nowrap">
-                      {format.dateTime(new Date(r.createdAt), { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Madrid' })}
-                    </Td>
-                    <Td className="text-xs text-muted tabular-nums">{r.location.lat.toFixed(5)}, {r.location.lng.toFixed(5)}</Td>
-                    <Td>
-                      <Badge tone={STATUS_TONES[r.status]}>{statusName(r.status)}</Badge>
-                    </Td>
+                    <Td className="whitespace-nowrap">{date(r.createdAt)}</Td>
+                    <Td><Badge>{statusName(r.status)}</Badge></Td>
                   </tr>
                 ))}
               </TableBody>
             </Table>
-          )}
+          </section>
         </>
       )}
     </AppShell>

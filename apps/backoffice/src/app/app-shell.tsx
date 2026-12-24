@@ -18,7 +18,9 @@ export function AppShell({ user, children }: { user: SessionUser | null; childre
   }
 
   const links = [
-    { href: '/', label: t('reports'), visible: !!user && user.role !== 'worker' },
+    { href: '/', label: t('home'), visible: !!user && user.role !== 'worker' },
+    { href: '/reports', label: t('reports'), visible: !!user && user.role !== 'worker' },
+    { href: '/map', label: t('map'), visible: !!user && user.role !== 'worker' },
     { href: '/new', label: t('newReport'), visible: true },
     { href: '/users', label: t('users'), visible: user?.role === 'admin' },
     { href: '/styleguide', label: t('styleguide'), visible: user?.role === 'admin' },

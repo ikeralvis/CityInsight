@@ -1,15 +1,19 @@
 {
   "meta": {
-    "title": "CityInsight · Enviar un aviso"
+    "title": "CityInsight · Enviar un aviso",
+    "description": "Avisa de problemas en la calle desde el móvil, sin registrarte."
   },
   "page": {
-    "heading": "Enviar un aviso",
+    "heading": "¿Qué pasa en tu calle?",
+    "lead": "Cuéntalo en un minuto, sin registrarte. Tu aviso ayuda a decidir qué arreglar primero.",
+    "skip": "Ir al formulario",
+    "emergency": "Si hay peligro para las personas, llama al 112.",
     "demo": "Proyecto de demostración. No es un servicio del Ayuntamiento de Bilbao."
   },
   "form": {
-    "category": "Categoría",
+    "category": "Elige lo que mejor encaje",
     "chooseCategory": "Elige una categoría",
-    "description": "Qué ocurre",
+    "description": "Describe el problema",
     "location": "Dónde ocurre",
     "locationHelp": "Toca el mapa para marcar el punto, o mueve el mapa y usa el botón del centro.",
     "useGps": "Usar mi ubicación",
@@ -19,22 +23,29 @@
     "gpsError": "No se ha podido obtener tu ubicación. Marca el punto en el mapa.",
     "submit": "Enviar aviso",
     "sending": "Enviando…",
-    "sent": "Aviso recibido. Referencia: {id}",
+    "sent": "Referencia: {id}",
     "another": "Enviar otro aviso",
-    "missing": "Revisa estos campos: {fields}",
     "rateLimited": "Has enviado demasiados avisos. Espera un rato antes de enviar otro.",
     "failed": "No se ha podido enviar. Inténtalo de nuevo.",
     "noCategories": "El servicio no está disponible ahora mismo. Vuelve a intentarlo más tarde.",
     "photo": "Foto (opcional)",
     "photoTooBig": "La foto supera los 5 MB.",
-    "email": "Email para avisarte (opcional)"
-  },
-  "fields": {
-    "categoryId": "categoría",
-    "description": "descripción",
-    "location": "ubicación",
-    "email": "email",
-    "photo": "foto"
+    "email": "Email para avisarte (opcional)",
+    "stepWhat": "Qué pasa",
+    "stepWhere": "Dónde",
+    "stepDetails": "Detalles",
+    "descriptionExample": "Por ejemplo: la farola de la esquina lleva tres noches apagada.",
+    "privacy": "El email es opcional y solo se usa para avisarte sobre este aviso.",
+    "sentTitle": "Aviso recibido",
+    "sentNext": "El ayuntamiento lo revisará. Si has dejado tu email, te hemos enviado la confirmación.",
+    "missingTitle": "Faltan datos para enviar el aviso",
+    "errors": {
+      "categoryId": "Elige una categoría",
+      "location": "Marca el lugar en el mapa",
+      "description": "Escribe qué ocurre",
+      "photo": "Usa una foto JPG, PNG o WebP de menos de 5 MB",
+      "email": "Escribe un email válido o déjalo vacío"
+    }
   },
   "categories": {
     "safety": "Seguridad",

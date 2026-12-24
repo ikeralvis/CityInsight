@@ -1,4 +1,4 @@
-import { type AnyPgColumn, boolean, geometry, index, integer, pgEnum, pgTable, serial, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { type AnyPgColumn, boolean, geometry, index, integer, jsonb, pgEnum, pgTable, serial, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 export const reportStatus = pgEnum('report_status', [
   'received',
@@ -69,4 +69,11 @@ export const passwordTokens = pgTable('password_token', {
     .notNull()
     .references(() => users.id, { onDelete: 'cascade' }),
   expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+});
+
+/** Latest copy of each open dataset. Importing replaces it, so nothing is duplicated (HU-12). */
+export const datasets = pgTable('dataset', {
+  key: text('key').primaryKey(),
+  features: jsonb('features').notNull(),
+  fetchedAt: timestamp('fetched_at', { withTimezone: true }).notNull(),
 });

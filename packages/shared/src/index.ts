@@ -99,3 +99,55 @@ export interface ReportSummary {
   observedUrgency: Urgency | null;
   actionTaken: string | null;
 }
+
+/** An alert is raised when this many open reports of a category arrive in the window (RF-13). */
+export const ALERT_THRESHOLD = 3;
+export const ALERT_WINDOW_DAYS = 30;
+
+export interface CategoryAlert {
+  categoryId: number;
+  categorySlug: string;
+  count: number;
+  simulated: number;
+  latestAt: string;
+}
+
+export interface DashboardSummary {
+  open: number;
+  newLast7Days: number;
+  simulatedOpen: number;
+  alerts: CategoryAlert[];
+}
+
+export const DATASET_KEYS = ['noise', 'traffic'] as const;
+export type DatasetKey = (typeof DATASET_KEYS)[number];
+
+export interface GeoFeature<P> {
+  type: 'Feature';
+  geometry: { type: 'Point'; coordinates: [number, number] } | { type: 'Polygon'; coordinates: [number, number][][] };
+  properties: P;
+}
+
+export interface NoiseReading {
+  name: string;
+  address: string;
+  decibels: number;
+  measuredAt: string;
+}
+
+export interface TrafficReading {
+  section: string;
+  /** Percentage of time the sensor is occupied. */
+  occupancy: number;
+  vehiclesPerHour: number;
+  speed: number;
+  measuredAt: string;
+}
+
+export interface Dataset<P = NoiseReading | TrafficReading> {
+  key: DatasetKey;
+  sourceUrl: string;
+  licence: string;
+  fetchedAt: string;
+  features: GeoFeature<P>[];
+}

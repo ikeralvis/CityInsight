@@ -129,6 +129,33 @@ Requisitos: RF-11
 - Si la fuente falla, entonces se conservan los datos anteriores y se registra
   el error.
 
+## Ampliación (aprobada: HU-13 y HU-14)
+
+### HU-13 — Recibir alertas
+Como gestor, quiero una alerta cuando se repiten avisos, para reaccionar.
+Requisitos: RF-13
+- Dados 3 avisos abiertos de una categoría en los últimos 30 días, entonces
+  aparece su alerta.
+- Dados 2, o avisos resueltos, descartados o más antiguos, entonces no cuentan.
+- Dada una alerta con avisos simulados, entonces se indica cuántos lo son.
+
+### HU-14 — Ver el estado de la ciudad
+Como gestor, quiero un inicio con cifras y un mapa, para vigilar qué pasa.
+Requisitos: RF-14, RF-15
+- Cuando entro, entonces veo avisos abiertos, nuevos en 7 días y alertas.
+- Cuando abro el mapa, entonces puedo activar avisos, ruido y tráfico.
+- Si la fuente de datos falla, entonces veo los últimos datos y su hora.
+
+## Propuestas (sin aprobar)
+
+### HU-15 — Ver mis avisos
+Como ciudadano registrado, quiero ver mis avisos y su estado.
+Requisitos: RF-16
+
+### HU-16 — Saber qué se está haciendo
+Como ciudadano, quiero ver las actuaciones en marcha.
+Requisitos: RF-17. Necesita antes HU-11 (cambiar estados).
+
 ## Origen
 No venían de la entrevista y se aprobaron con las historias: campos del
 trabajador (HU-04), borrar metadatos de las fotos (HU-02), bloqueo por intentos

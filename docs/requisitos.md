@@ -107,12 +107,30 @@ a menos de 200 m y en los últimos 30 días, contando el propio aviso.
 2. ¿Cuánto tiempo se conservan los avisos y los emails?
 3. ¿Qué conjunto de datos con mediciones o estadísticas entra después?
 
-## Propuestas pendientes de aprobar (2026-12-24)
-Pedidas al revisar los prototipos del panel; aún no son requisitos.
-- Inicio con indicadores principales y el problema a atender primero.
-- Alertas en el panel (¿qué las dispara? pregunta abierta).
-- Monitorización y datos en tiempo real (¿qué datos y cada cuánto? pregunta
-  abierta).
-- Cargar conjuntos de datos abiertos desde el panel (amplía RF-11, que solo
-  pide importar uno).
-- Color configurable por ayuntamiento (ya implementado, ADR 0010).
+## Ampliación del 2026-12-24
+
+Pedido al revisar el panel:
+| ID | Requisito |
+|---|---|
+| RF-13 | Avisar en el panel cuando haya 3 o más avisos abiertos de una misma categoría en los últimos 30 días |
+| RF-14 | Inicio del panel con indicadores, alertas y últimos avisos |
+| RF-15 | Ver en el mapa los avisos junto a los datos abiertos de ruido y tráfico de Bilbao, con fuente, licencia y hora |
+| RNF-11 | Accesibilidad WCAG 2.2 AA en todas las pantallas, públicas y privadas |
+| RNF-12 | El portal público se adapta a móvil, tableta y escritorio y se entiende sin instrucciones |
+| RNF-13 | El color se configura por ayuntamiento (ADR 0010) |
+
+Propuesto, pendiente de aprobar (historias HU-15 y HU-16):
+| ID | Requisito |
+|---|---|
+| RF-16 | Cuenta opcional de ciudadano para ver sus avisos y su estado |
+| RF-17 | Página pública con lo que el ayuntamiento está haciendo |
+
+Fuera hasta el MVP 2: análisis de los avisos con IA.
+
+Preguntas abiertas:
+- ¿Las alertas deben agrupar por zona (por ejemplo, 200 m o barrio) y no por
+  toda la ciudad?
+- Cuentas de ciudadano: ¿cómo se entra (enlace por correo o contraseña), qué
+  datos se guardan y cuánto tiempo?
+- Información pública: ¿qué se publica de un aviso? El texto libre puede llevar
+  datos personales.

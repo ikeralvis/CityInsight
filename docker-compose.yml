@@ -42,6 +42,7 @@ services:
       dockerfile: apps/public/Dockerfile
     environment:
       API_URL: http://api:3001
+      BRAND_COLOR: ${BRAND_COLOR:-}
     ports:
       - "127.0.0.1:3000:3000"
     depends_on:

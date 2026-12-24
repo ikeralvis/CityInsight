@@ -92,7 +92,9 @@
     "users": "Cuentas",
     "logout": "Cerrar sesión",
     "styleguide": "Guía de estilos",
-    "demo": "demo"
+    "demo": "demo",
+    "home": "Inicio",
+    "map": "Mapa"
   },
   "users": {
     "heading": "Cuentas",
@@ -123,5 +125,56 @@
     "invalid": "El enlace no es válido o ha caducado. Pide otra invitación.",
     "short": "La contraseña es demasiado corta.",
     "failed": "No se ha podido guardar. Inténtalo de nuevo."
+  },
+  "home": {
+    "heading": "Inicio",
+    "lead": "Cómo está la ciudad ahora. Se actualiza cada minuto.",
+    "openMap": "Ver en el mapa",
+    "failed": "No se han podido cargar los datos.",
+    "open": "Avisos abiertos",
+    "new": "Nuevos en 7 días",
+    "alerts": "Alertas activas",
+    "rule": "3 o más avisos de una categoría en 30 días",
+    "simulatedCount": "{count, plural, one {# simulado} other {# simulados}}",
+    "activeAlerts": "Alertas",
+    "noAlerts": "No hay alertas.",
+    "alertTitle": "{category}: {count} avisos abiertos",
+    "alertDetail": "Último: {date}",
+    "seeReports": "Ver avisos de {category}",
+    "latest": "Últimos avisos",
+    "description": "Descripción",
+    "category": "Categoría",
+    "date": "Fecha",
+    "status": "Estado",
+    "simulated": "Simulado"
+  },
+  "map": {
+    "heading": "Mapa",
+    "lead": "Avisos abiertos junto a datos abiertos de Bilbao.",
+    "refresh": "Actualizar datos",
+    "loading": "Cargando…",
+    "layers": "Capas",
+    "reports": "Avisos",
+    "noise": "Ruido",
+    "traffic": "Tráfico",
+    "updated": "descargado {date}",
+    "failed": "No se ha podido cargar la capa de {layer}.",
+    "simulated": "Aviso simulado",
+    "decibels": "{value} dB",
+    "measured": "Medido: {date}",
+    "section": "Tramo {id}",
+    "occupancy": "Ocupación: {value} %",
+    "vehicles": "{value} vehículos/hora",
+    "legendReport": "Aviso",
+    "legend": {
+      "low": "Bajo (ruido < 55 dB, ocupación < 8 %)",
+      "medium": "Medio (55–65 dB, 8–20 %)",
+      "high": "Alto (> 65 dB, > 20 %)"
+    },
+    "source": "Ruido y tráfico: {licence}.",
+    "loudest": "Sonómetros con más ruido en la última hora",
+    "place": "Lugar",
+    "level": "Nivel medio",
+    "time": "Última medición"
   }
 }
