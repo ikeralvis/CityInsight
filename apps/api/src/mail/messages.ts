@@ -16,6 +16,17 @@ export const es = {
     subject: 'Hemos recibido tu aviso',
     text: `Tu aviso de la categoría "${category}" se ha recibido.\nReferencia: ${id}\n\nProyecto de demostración.`,
   }),
+  statuses: {
+    received: 'recibido',
+    in_review: 'en revisión',
+    accepted: 'aceptado',
+    resolved: 'resuelto',
+    discarded: 'descartado',
+  } as Record<string, string>,
+  statusChanged: (id: string, status: string) => ({
+    subject: 'Tu aviso ha cambiado de estado',
+    text: `Tu aviso con referencia ${id} está ahora "${status}".\n\nProyecto de demostración.`,
+  }),
   invite: (link: string, hours: number) => ({
     subject: 'Tu cuenta de CityInsight',
     text: `Elige tu contraseña en este enlace (caduca en ${hours} horas):\n${link}\n`,

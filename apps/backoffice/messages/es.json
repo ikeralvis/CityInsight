@@ -131,9 +131,6 @@
     "lead": "Cómo está la ciudad ahora. Se actualiza cada minuto.",
     "openMap": "Ver en el mapa",
     "failed": "No se han podido cargar los datos.",
-    "open": "Avisos abiertos",
-    "new": "Nuevos en 7 días",
-    "alerts": "Alertas activas",
     "rule": "3 o más avisos de una categoría en 30 días",
     "simulatedCount": "{count, plural, one {# simulado} other {# simulados}}",
     "activeAlerts": "Alertas",
@@ -146,7 +143,30 @@
     "category": "Categoría",
     "date": "Fecha",
     "status": "Estado",
-    "simulated": "Simulado"
+    "simulated": "Simulado",
+    "kpi": {
+      "open": "Avisos abiertos",
+      "newLast7Days": "Nuevos en 7 días",
+      "unreviewed": "Sin revisar más de 7 días",
+      "alerts": "Alertas activas"
+    },
+    "state": {
+      "normal": "Normal",
+      "warning": "Atención",
+      "critical": "Crítico"
+    },
+    "alertStatus": {
+      "new": "Nueva",
+      "acknowledged": "Vista",
+      "in_action": "En actuación",
+      "closed": "Cerrada"
+    },
+    "alertAction": {
+      "acknowledged": "Marcar vista",
+      "in_action": "Iniciar actuación",
+      "closed": "Cerrar alerta"
+    },
+    "changeFailed": "No se ha podido cambiar la alerta. Se han vuelto a cargar los datos."
   },
   "map": {
     "heading": "Mapa",
@@ -176,5 +196,29 @@
     "place": "Lugar",
     "level": "Nivel medio",
     "time": "Última medición"
+  },
+  "report": {
+    "back": "Volver a los avisos",
+    "heading": "Aviso",
+    "notFound": "Ese aviso no existe.",
+    "conflict": "Alguien ha cambiado el estado antes. Se ha vuelto a cargar.",
+    "failed": "No se ha podido completar la operación.",
+    "confirmDiscard": "¿Descartar el aviso? No se puede deshacer.",
+    "simulated": "Simulado",
+    "location": "Ubicación: {lat}, {lng}",
+    "worker": "Enviado por un trabajador",
+    "urgency": "Urgencia: {value}",
+    "actionTaken": "Hecho: {value}",
+    "photoAlt": "Foto adjunta al aviso",
+    "manage": "Gestión",
+    "final": "El aviso está cerrado.",
+    "to": {
+      "in_review": "Pasar a revisión",
+      "accepted": "Aceptar",
+      "resolved": "Marcar resuelto",
+      "discarded": "Descartar"
+    },
+    "history": "Historial",
+    "created": "Recibido el {date}"
   }
 }

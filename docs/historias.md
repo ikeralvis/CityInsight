@@ -146,6 +146,17 @@ Requisitos: RF-14, RF-15
 - Cuando abro el mapa, entonces puedo activar avisos, ruido y tráfico.
 - Si la fuente de datos falla, entonces veo los últimos datos y su hora.
 
+### HU-17 — Seguir una alerta
+Como gestor, quiero marcar qué se hace con una alerta, para no perderla.
+Requisitos: RF-18
+- Una alerta pasa de nueva a vista, en actuación o cerrada; no retrocede.
+- Dada una alerta cerrada, entonces solo los avisos posteriores la levantan.
+
+### HU-18 — Ver el estado de cada indicador
+Como gestor, quiero saber si un indicador es normal o preocupante.
+Requisitos: RF-19
+- Cada indicador muestra normal, atención o crítico, con texto además de color.
+
 ## Propuestas (sin aprobar)
 
 ### HU-15 — Ver mis avisos

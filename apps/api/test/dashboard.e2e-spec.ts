@@ -1,6 +1,6 @@
 // Acceptance criteria of HU-13 and HU-14, against a real PostgreSQL and a fake open data source.
 import 'reflect-metadata';
-import type { DashboardSummary, Dataset, TrafficReading } from '@cityinsight/shared';
+import type { DashboardSummary, ReportDetail, Dataset, TrafficReading } from '@cityinsight/shared';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { eq, inArray, like } from 'drizzle-orm';
@@ -92,6 +92,57 @@ describe('HU-13 alerts', () => {
   test('is private', async () => {
     await http().get('/api/dashboard').expect(401);
     await http().get('/api/datasets/traffic').expect(401);
+  });
+});
+
+const changeReport = (id: string, status: string) => http().post(`/api/reports/${id}/status`).set('cookie', cookie).send({ status });
+const changeAlert = (status: string) => http().post(`/api/alerts/${categoryId}/status`).set('cookie', cookie).send({ status });
+
+describe('HU-11 report status', () => {
+  test('follows the allowed path and records who did it', async () => {
+    await add();
+    const id = added.at(-1)!;
+    await changeReport(id, 'resolved').expect(409);
+    await changeReport(id, 'in_review').expect(200);
+    await changeReport(id, 'accepted').expect(200);
+    const res = await changeReport(id, 'resolved').expect(200);
+    expect((res.body as ReportDetail).history.map((h) => [h.from, h.to, h.by])).toEqual([
+      ['received', 'in_review', EMAIL],
+      ['in_review', 'accepted', EMAIL],
+      ['accepted', 'resolved', EMAIL],
+    ]);
+    await changeReport(id, 'in_review').expect(409);
+  });
+
+  test('is private and needs a known report', async () => {
+    await http().post(`/api/reports/${added[0]}/status`).send({ status: 'in_review' }).expect(401);
+    await changeReport('00000000-0000-0000-0000-000000000000', 'in_review').expect(404);
+  });
+});
+
+describe('HU-17 alert status', () => {
+  test('is followed until closed, then only new reports raise it again', async () => {
+    expect(await alert()).toMatchObject({ status: 'new' });
+    await changeAlert('in_action').expect(204);
+    expect(await alert()).toMatchObject({ status: 'in_action' });
+    await changeAlert('acknowledged').expect(409);
+    await changeAlert('closed').expect(204);
+    expect(await alert()).toBeUndefined();
+    await add();
+    await add();
+    expect(await alert()).toBeUndefined();
+    await add();
+    expect(await alert()).toMatchObject({ status: 'new', count: 3 });
+  });
+});
+
+describe('HU-18 indicators', () => {
+  test('counts old unreviewed reports and gives each indicator a state', async () => {
+    await add({ createdAt: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000) });
+    const res = await http().get('/api/dashboard').set('cookie', cookie).expect(200);
+    const unreviewed = (res.body as DashboardSummary).kpis.find((k) => k.key === 'unreviewed')!;
+    expect(unreviewed.value).toBeGreaterThanOrEqual(1);
+    expect(unreviewed.state).not.toBe('normal');
   });
 });
 

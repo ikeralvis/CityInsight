@@ -77,3 +77,31 @@ export const datasets = pgTable('dataset', {
   features: jsonb('features').notNull(),
   fetchedAt: timestamp('fetched_at', { withTimezone: true }).notNull(),
 });
+
+export const statusChanges = pgTable(
+  'status_change',
+  {
+    id: serial('id').primaryKey(),
+    reportId: uuid('report_id')
+      .notNull()
+      .references(() => reports.id, { onDelete: 'cascade' }),
+    fromStatus: reportStatus('from_status').notNull(),
+    toStatus: reportStatus('to_status').notNull(),
+    userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('status_change_report_idx').on(table.reportId)],
+);
+
+export const alertStatus = pgEnum('alert_status', ['new', 'acknowledged', 'in_action', 'closed']);
+
+/** What staff did with a category's alert. The alert itself is computed; its state is the latest row (ADR 0011). */
+export const alertChanges = pgTable('alert_change', {
+  id: serial('id').primaryKey(),
+  categoryId: integer('category_id')
+    .notNull()
+    .references(() => categories.id, { onDelete: 'cascade' }),
+  status: alertStatus('status').notNull(),
+  userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});

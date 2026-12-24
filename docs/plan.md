@@ -1,0 +1,49 @@
+# Plan por fases y avance
+
+Actualizado: 2026-12-24. Se actualiza al cerrar cada tanda.
+
+## Las tres partes
+| Parte | Código | Para quién | Contenido |
+|---|---|---|---|
+| Pública | `apps/public` | Ciudadano | Inicio y bienvenida, formulario, acceso, mis avisos, informes |
+| Privada | `apps/backoffice` | Personal municipal | Inicio con indicadores, tablas, mapa, gestión, cuentas |
+| API | `apps/api` | Las dos webs | Toda la lógica, los datos, los permisos y el correo |
+
+Las webs no tienen lógica propia ni tocan la base de datos (ADR 0003 y 0009).
+Lo común vive en `packages/shared` (reglas y tipos) y `packages/ui` (diseño).
+
+## Fases
+| Fase | Pública | Privada | API | Estado |
+|---|---|---|---|---|
+| 0. Especificación | | | | Hecha |
+| 1. Del aviso al gestor | Formulario | Acceso y lista | Avisos y sesiones (HU-01, 06, 08) | Hecha |
+| 2. Completar el aviso | Foto y correo | Trabajador y cuentas | HU-02 a 05 | Hecha |
+| 3. Vigilar y gestionar | Portal accesible | Design system, inicio, alertas, mapa, estados | HU-11, 13, 14, 17, 18 | Hecha |
+| 4. Portal completo | Inicio y bienvenida, actuaciones en marcha | Qué se publica de cada aviso | HU-16 | Siguiente |
+| 5. Cuentas de ciudadano | Acceso y mis avisos | | HU-15 | Falta decidir |
+| 6. Analizar | Informes públicos | Barrios, prioridad, informes | HU-07, 09, 10, 12 | Pendiente |
+| 7. Publicar | | | Proxy, HTTPS, CI, pruebas de extremo a extremo, plazos de conservación | Pendiente |
+| MVP 2 | Chatbot | Propuestas de mejora | IA (ADR 0005) | Aplazado |
+
+## Antes de cada fase
+- **Fase 4:** decidir qué se publica. Propuesta: categoría, zona aproximada,
+  estado y un texto escrito por el gestor; nunca la descripción, la foto ni el
+  email del ciudadano.
+- **Fase 5:** decidir cómo se entra. Propuesta: enlace por correo, sin
+  contraseña; guardar solo el email.
+- **Fase 6:** conseguir los polígonos de los barrios (el CSV oficial no los
+  trae).
+
+## Pendiente conocido
+- El límite de envíos y de intentos se salta falseando `X-Forwarded-For`. Hay
+  que poner un proxy antes de publicar (fase 7).
+- HU-07: el mapa muestra los avisos, pero no por barrios ni con detalle
+  completo desde el punto.
+- Sin CI. La auditoría de accesibilidad se pasa a mano (axe); falta probar con
+  teclado y lector de pantalla.
+- Los umbrales de los indicadores son una propuesta sin validar.
+- Las alertas cuentan toda la ciudad, no por zona.
+
+## Ideas reutilizables del prototipo (`prototipo-v0`)
+Análisis por barrios con pestañas, propuestas ciudadanas con apoyos y modo
+oscuro. Se reaprovechan como ideas, no como código.

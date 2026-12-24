@@ -1,6 +1,6 @@
 'use client';
 
-import { REPORT_STATUSES, type Category, type ReportStatus, type ReportSummary } from '@cityinsight/shared';
+import { REPORT_STATUSES, type Category, type ReportSummary } from '@cityinsight/shared';
 import {
   Alert,
   Badge,
@@ -13,21 +13,14 @@ import {
   TableHead,
   Td,
   Th,
-  type Tone,
 } from '@cityinsight/ui';
 import { useFormatter, useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { AppShell } from '../app-shell';
+import { STATUS_TONES } from '../report-status';
 import { useSession } from '../session';
-
-const STATUS_TONES: Record<ReportStatus, Tone> = {
-  received: 'neutral',
-  in_review: 'warning',
-  accepted: 'info',
-  resolved: 'success',
-  discarded: 'neutral',
-};
 
 const NO_FILTERS = { categoryId: '', status: '', from: '', to: '' };
 
@@ -124,7 +117,7 @@ export default function ReportsPage() {
                   <tr key={r.id} className="hover:bg-subtle">
                     <Td>
                       <div className="flex flex-col items-start gap-1">
-                        <span className="font-medium">{r.description}</span>
+                        <Link href={`/reports/${r.id}`} className="font-medium hover:text-primary hover:underline">{r.description}</Link>
                         {r.isSimulated && <Badge tone="warning">{t('simulated')}</Badge>}
                         {r.fromWorker && (
                           <span className="text-xs text-muted">

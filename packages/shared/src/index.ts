@@ -104,17 +104,79 @@ export interface ReportSummary {
 export const ALERT_THRESHOLD = 3;
 export const ALERT_WINDOW_DAYS = 30;
 
+/** Allowed changes of a report (HU-11). Resolved and discarded are final. */
+export const REPORT_TRANSITIONS: Record<ReportStatus, readonly ReportStatus[]> = {
+  received: ['in_review'],
+  in_review: ['accepted', 'discarded'],
+  accepted: ['resolved', 'discarded'],
+  resolved: [],
+  discarded: [],
+};
+
+export const reportStatusSchema = z.object({ status: z.enum(REPORT_STATUSES) });
+
+export interface StatusChange {
+  from: ReportStatus;
+  to: ReportStatus;
+  at: string;
+  /** Email of who did it; null if the account no longer exists. */
+  by: string | null;
+}
+
+export interface ReportDetail extends ReportSummary {
+  history: StatusChange[];
+}
+
+export const ALERT_STATUSES = ['new', 'acknowledged', 'in_action', 'closed'] as const;
+export type AlertStatus = (typeof ALERT_STATUSES)[number];
+
+export const ALERT_TRANSITIONS: Record<AlertStatus, readonly AlertStatus[]> = {
+  new: ['acknowledged', 'in_action', 'closed'],
+  acknowledged: ['in_action', 'closed'],
+  in_action: ['closed'],
+  closed: [],
+};
+
+export const alertStatusSchema = z.object({ status: z.enum(['acknowledged', 'in_action', 'closed']) });
+
 export interface CategoryAlert {
   categoryId: number;
   categorySlug: string;
+  status: AlertStatus;
+  /** Open reports since the alert was last closed, within the window. */
   count: number;
   simulated: number;
-  latestAt: string;
+  latestAt: string | null;
+}
+
+export const KPI_KEYS = ['open', 'newLast7Days', 'unreviewed', 'alerts'] as const;
+export type KpiKey = (typeof KPI_KEYS)[number];
+export type KpiState = 'normal' | 'warning' | 'critical';
+
+/** A report still "received" after this many days counts as unreviewed. */
+export const UNREVIEWED_AFTER_DAYS = 7;
+
+/** Values from which each indicator needs attention. A first proposal, to be tuned with real use. */
+export const KPI_THRESHOLDS: Record<KpiKey, { warning: number; critical: number }> = {
+  open: { warning: 20, critical: 40 },
+  newLast7Days: { warning: 10, critical: 25 },
+  unreviewed: { warning: 1, critical: 5 },
+  alerts: { warning: 1, critical: 3 },
+};
+
+export function kpiState(key: KpiKey, value: number): KpiState {
+  const { warning, critical } = KPI_THRESHOLDS[key];
+  return value >= critical ? 'critical' : value >= warning ? 'warning' : 'normal';
+}
+
+export interface Kpi {
+  key: KpiKey;
+  value: number;
+  state: KpiState;
 }
 
 export interface DashboardSummary {
-  open: number;
-  newLast7Days: number;
+  kpis: Kpi[];
   simulatedOpen: number;
   alerts: CategoryAlert[];
 }

@@ -16,6 +16,10 @@ export class Mailer {
     return this.send(to, es.received(reportId, es.categories[categorySlug] ?? categorySlug));
   }
 
+  statusChanged(to: string, reportId: string, status: string) {
+    return this.send(to, es.statusChanged(reportId, es.statuses[status] ?? status));
+  }
+
   invite(to: string, link: string, hours: number) {
     return this.send(to, es.invite(link, hours));
   }

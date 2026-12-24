@@ -1,49 +1,49 @@
-import { Controller, Get, Inject, Module } from '@nestjs/common';
-import { ALERT_THRESHOLD, ALERT_WINDOW_DAYS, type DashboardSummary } from '@cityinsight/shared';
-import { and, desc, eq, notInArray, sql } from 'drizzle-orm';
-import { Roles } from '../auth/access.js';
+import { BadRequestException, Body, Controller, Get, HttpCode, Inject, Module, Param, ParseIntPipe, Post } from '@nestjs/common';
+import { alertStatusSchema, KPI_KEYS, kpiState, UNREVIEWED_AFTER_DAYS, type DashboardSummary, type KpiKey, type SessionUser } from '@cityinsight/shared';
+import { notInArray, sql } from 'drizzle-orm';
+import { CurrentUser, Roles } from '../auth/access.js';
 import { DB, type Database } from '../db/db.module.js';
-import { categories, reports } from '../db/schema.js';
+import { reports } from '../db/schema.js';
+import { AlertsService } from './alerts.service.js';
 
-const open = notInArray(reports.status, ['resolved', 'discarded']);
 const since = (days: number) => sql`${reports.createdAt} >= now() - make_interval(days => ${days})`;
 
-@Controller('api/dashboard')
+@Controller('api')
 @Roles('manager', 'admin')
 export class DashboardController {
-  constructor(@Inject(DB) private readonly db: Database) {}
+  constructor(
+    @Inject(DB) private readonly db: Database,
+    private readonly alerts: AlertsService,
+  ) {}
 
   /** Computed on each request, like the priority: there is nothing to keep in sync. */
-  @Get()
+  @Get('dashboard')
   async summary(): Promise<DashboardSummary> {
     const [totals] = await this.db
       .select({
         open: sql<number>`count(*)::int`,
         newLast7Days: sql<number>`count(*) filter (where ${since(7)})::int`,
+        unreviewed: sql<number>`count(*) filter (where ${reports.status} = 'received' and not (${since(UNREVIEWED_AFTER_DAYS)}))::int`,
         simulatedOpen: sql<number>`count(*) filter (where ${reports.isSimulated})::int`,
       })
       .from(reports)
-      .where(open);
+      .where(notInArray(reports.status, ['resolved', 'discarded']));
 
-    const count = sql<number>`count(*)::int`;
-    const alerts = await this.db
-      .select({
-        categoryId: categories.id,
-        categorySlug: categories.slug,
-        count,
-        simulated: sql<number>`count(*) filter (where ${reports.isSimulated})::int`,
-        latestAt: sql<string>`max(${reports.createdAt})`,
-      })
-      .from(reports)
-      .innerJoin(categories, eq(categories.id, reports.categoryId))
-      .where(and(open, since(ALERT_WINDOW_DAYS)))
-      .groupBy(categories.id)
-      .having(sql`count(*) >= ${ALERT_THRESHOLD}`)
-      .orderBy(desc(count), desc(categories.weight));
+    const alerts = await this.alerts.active();
+    const { simulatedOpen, ...counts } = totals!;
+    const values: Record<KpiKey, number> = { ...counts, alerts: alerts.length };
+    const kpis = KPI_KEYS.map((key) => ({ key, value: values[key], state: kpiState(key, values[key]) }));
+    return { kpis, simulatedOpen, alerts };
+  }
 
-    return { ...totals!, alerts: alerts.map((a) => ({ ...a, latestAt: new Date(a.latestAt).toISOString() })) };
+  @Post('alerts/:categoryId/status')
+  @HttpCode(204)
+  async changeAlert(@Param('categoryId', ParseIntPipe) categoryId: number, @Body() body: unknown, @CurrentUser() user: SessionUser) {
+    const input = alertStatusSchema.safeParse(body);
+    if (!input.success) throw new BadRequestException();
+    await this.alerts.changeStatus(categoryId, input.data.status, user.id);
   }
 }
 
-@Module({ controllers: [DashboardController] })
+@Module({ controllers: [DashboardController], providers: [AlertsService] })
 export class DashboardModule {}

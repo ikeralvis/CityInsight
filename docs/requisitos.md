@@ -115,6 +115,8 @@ Pedido al revisar el panel:
 | RF-13 | Avisar en el panel cuando haya 3 o más avisos abiertos de una misma categoría en los últimos 30 días |
 | RF-14 | Inicio del panel con indicadores, alertas y últimos avisos |
 | RF-15 | Ver en el mapa los avisos junto a los datos abiertos de ruido y tráfico de Bilbao, con fuente, licencia y hora |
+| RF-18 | Estados de una alerta: nueva, vista, en actuación y cerrada |
+| RF-19 | Estado de cada indicador: normal, atención o crítico |
 | RNF-11 | Accesibilidad WCAG 2.2 AA en todas las pantallas, públicas y privadas |
 | RNF-12 | El portal público se adapta a móvil, tableta y escritorio y se entiende sin instrucciones |
 | RNF-13 | El color se configura por ayuntamiento (ADR 0010) |
@@ -124,6 +126,11 @@ Propuesto, pendiente de aprobar (historias HU-15 y HU-16):
 |---|---|
 | RF-16 | Cuenta opcional de ciudadano para ver sus avisos y su estado |
 | RF-17 | Página pública con lo que el ayuntamiento está haciendo |
+
+Umbrales propuestos (atención / crítico): abiertos 20 / 40, nuevos en 7 días
+10 / 25, sin revisar más de 7 días 1 / 5, alertas activas 1 / 3.
+
+RNF-11 sustituye a RNF-09.
 
 Fuera hasta el MVP 2: análisis de los avisos con IA.
 

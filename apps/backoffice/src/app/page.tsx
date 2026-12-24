@@ -1,9 +1,10 @@
 'use client';
 
-import type { DashboardSummary, ReportSummary } from '@cityinsight/shared';
+import { ALERT_TRANSITIONS, type AlertStatus, type DashboardSummary, type KpiState, type ReportSummary } from '@cityinsight/shared';
 import {
   Alert,
   Badge,
+  Button,
   buttonVariants,
   PageHeader,
   SectionTitle,
@@ -14,15 +15,20 @@ import {
   Td,
   Text,
   Th,
+  type Tone,
 } from '@cityinsight/ui';
 import { useFormatter, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { AppShell } from './app-shell';
+import { STATUS_TONES } from './report-status';
 import { useSession } from './session';
 
 const REFRESH_MS = 60_000;
+
+// Always with a text label: the state is never told by colour alone.
+const KPI_TONES: Record<KpiState, Tone> = { normal: 'success', warning: 'warning', critical: 'danger' };
 
 export default function HomePage() {
   const t = useTranslations('home');
@@ -34,6 +40,8 @@ export default function HomePage() {
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [latest, setLatest] = useState<ReportSummary[]>([]);
   const [failed, setFailed] = useState(false);
+  const [changeFailed, setChangeFailed] = useState(false);
+  const [version, setVersion] = useState(0);
 
   // Workers cannot see reports: their home is the form.
   useEffect(() => {
@@ -56,7 +64,17 @@ export default function HomePage() {
     void load();
     const timer = setInterval(load, REFRESH_MS);
     return () => clearInterval(timer);
-  }, [user]);
+  }, [user, version]);
+
+  async function changeAlert(categoryId: number, status: AlertStatus) {
+    const res = await fetch(`/api/alerts/${categoryId}/status`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ status }),
+    }).catch(() => null);
+    setChangeFailed(!res?.ok);
+    setVersion((v) => v + 1);
+  }
 
   const date = (iso: string) => format.dateTime(new Date(iso), { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Madrid' });
 
@@ -71,25 +89,48 @@ export default function HomePage() {
       {summary && (
         <>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
-            <StatCard label={t('open')} value={summary.open} hint={t('simulatedCount', { count: summary.simulatedOpen })} />
-            <StatCard label={t('new')} value={summary.newLast7Days} />
-            <StatCard label={t('alerts')} value={summary.alerts.length} hint={t('rule')} />
+            {summary.kpis.map((kpi) => (
+              <StatCard
+                key={kpi.key}
+                label={t(`kpi.${kpi.key}`)}
+                value={kpi.value}
+                hint={
+                  <span className="flex flex-col items-start gap-1">
+                    <Badge tone={KPI_TONES[kpi.state]}>{t(`state.${kpi.state}`)}</Badge>
+                    {kpi.key === 'open' && t('simulatedCount', { count: summary.simulatedOpen })}
+                  </span>
+                }
+              />
+            ))}
           </div>
 
           <section aria-labelledby="alerts" className="flex flex-col gap-3">
             <SectionTitle id="alerts">{t('activeAlerts')}</SectionTitle>
+            <Text muted>{t('rule')}</Text>
+            {changeFailed && <Alert tone="danger">{t('changeFailed')}</Alert>}
             {summary.alerts.length === 0 && <Text muted>{t('noAlerts')}</Text>}
             <ul className="grid gap-3 lg:grid-cols-2">
               {summary.alerts.map((a) => (
                 <li key={a.categoryId}>
-                  <Alert tone="warning" title={t('alertTitle', { category: categoryName(a.categorySlug), count: a.count })}>
-                    <p>
-                      {t('alertDetail', { date: date(a.latestAt) })}
-                      {a.simulated > 0 && ` · ${t('simulatedCount', { count: a.simulated })}`}
-                    </p>
-                    <Link href={`/reports?categoryId=${a.categoryId}`} className="font-medium underline">
-                      {t('seeReports', { category: categoryName(a.categorySlug) })}
-                    </Link>
+                  <Alert tone={a.status === 'new' ? 'warning' : 'info'} title={t('alertTitle', { category: categoryName(a.categorySlug), count: a.count })}>
+                    <div className="flex flex-col items-start gap-2">
+                      <Badge tone={a.status === 'new' ? 'danger' : 'neutral'}>{t(`alertStatus.${a.status}`)}</Badge>
+                      <p>
+                        {a.latestAt && t('alertDetail', { date: date(a.latestAt) })}
+                        {a.simulated > 0 && `. ${t('simulatedCount', { count: a.simulated })}`}
+                      </p>
+                      <Link href={`/reports?categoryId=${a.categoryId}`} className="font-medium underline">
+                        {t('seeReports', { category: categoryName(a.categorySlug) })}
+                      </Link>
+                      <div className="flex flex-wrap gap-2">
+                        {ALERT_TRANSITIONS[a.status].map((to) => (
+                          <Button key={to} variant="secondary" size="sm" onClick={() => changeAlert(a.categoryId, to)}>
+                            {t(`alertAction.${to}`)}
+                            <span className="sr-only">: {categoryName(a.categorySlug)}</span>
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
                   </Alert>
                 </li>
               ))}
@@ -111,11 +152,11 @@ export default function HomePage() {
                 {latest.map((r) => (
                   <tr key={r.id}>
                     <Td>
-                      {r.description} {r.isSimulated && <Badge tone="warning">{t('simulated')}</Badge>}
+                      <Link href={`/reports/${r.id}`} className="hover:text-primary hover:underline">{r.description}</Link> {r.isSimulated && <Badge tone="warning">{t('simulated')}</Badge>}
                     </Td>
                     <Td>{categoryName(r.categorySlug)}</Td>
                     <Td className="whitespace-nowrap">{date(r.createdAt)}</Td>
-                    <Td><Badge>{statusName(r.status)}</Badge></Td>
+                    <Td><Badge tone={STATUS_TONES[r.status]}>{statusName(r.status)}</Badge></Td>
                   </tr>
                 ))}
               </TableBody>

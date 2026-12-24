@@ -6,8 +6,7 @@ avisos ciudadanos y datos abiertos, y priorice soluciones.
 Equipo: Iker y Claude, unas 6 h/semana. El objetivo incluye aprender.
 
 ## Fase actual
-Implementación, entrega 1. Especificación aprobada; se construye historia a
-historia.
+Implementación. Fases 1 a 3 hechas; la siguiente es la 4. Ver `docs/plan.md`.
 
 ## Stack
 Dos webs Next.js (`public`, `backoffice`), API NestJS, PostgreSQL + PostGIS con
@@ -40,6 +39,7 @@ Antes de la primera vez, copiar `.env.example` a `.env`.
 - No presentar datos simulados como reales.
 
 ## Documentos
+- `docs/plan.md`: fases y avance.
 - `docs/requisitos.md`, `docs/historias.md`, `docs/arquitectura.md`
 - `docs/decisiones/`
 

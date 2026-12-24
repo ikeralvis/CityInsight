@@ -1,8 +1,18 @@
-import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
-import type { Category, CreatedReport, CreateReport, CreateWorkerReport, ReportFilters, ReportSummary } from '@cityinsight/shared';
-import { and, asc, desc, eq, sql } from 'drizzle-orm';
+import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  REPORT_TRANSITIONS,
+  type Category,
+  type CreatedReport,
+  type CreateReport,
+  type CreateWorkerReport,
+  type ReportDetail,
+  type ReportFilters,
+  type ReportStatus,
+  type ReportSummary,
+} from '@cityinsight/shared';
+import { and, asc, desc, eq, sql, type SQL } from 'drizzle-orm';
 import { DB, type Database } from '../db/db.module.js';
-import { categories, reports } from '../db/schema.js';
+import { categories, reports, statusChanges, users } from '../db/schema.js';
 import { Mailer } from '../mail/mailer.js';
 import { PhotoStorage } from '../photos/photo-storage.js';
 
@@ -67,8 +77,46 @@ export class ReportsService {
     return report!.id;
   }
 
+  async detail(id: string): Promise<ReportDetail> {
+    const [report] = await this.query(eq(reports.id, id));
+    if (!report) throw new NotFoundException();
+    const history = await this.db
+      .select({ from: statusChanges.fromStatus, to: statusChanges.toStatus, at: statusChanges.createdAt, by: users.email })
+      .from(statusChanges)
+      .leftJoin(users, eq(users.id, statusChanges.userId))
+      .where(eq(statusChanges.reportId, id))
+      .orderBy(asc(statusChanges.id));
+    return { ...report, history: history.map((h) => ({ ...h, at: h.at.toISOString() })) };
+  }
+
+  /** Records who and when (HU-11) and tells the citizen, if they left an email (HU-03). */
+  async changeStatus(id: string, to: ReportStatus, userId: string): Promise<ReportDetail> {
+    const email = await this.db.transaction(async (tx) => {
+      // Locked, so two managers cannot both move it from the same state.
+      const [report] = await tx.select({ status: reports.status, email: reports.email }).from(reports).where(eq(reports.id, id)).for('update');
+      if (!report) throw new NotFoundException();
+      if (!REPORT_TRANSITIONS[report.status].includes(to)) throw new ConflictException();
+      await tx.update(reports).set({ status: to }).where(eq(reports.id, id));
+      await tx.insert(statusChanges).values({ reportId: id, fromStatus: report.status, toStatus: to, userId });
+      return report.email;
+    });
+    if (email) void this.mailer.statusChanged(email, id, to);
+    return this.detail(id);
+  }
+
   /** Newest first. Capped until the list is paginated. */
-  async list({ categoryId, status, from, to }: ReportFilters): Promise<ReportSummary[]> {
+  list({ categoryId, status, from, to }: ReportFilters): Promise<ReportSummary[]> {
+    return this.query(
+      and(
+        categoryId ? eq(reports.categoryId, categoryId) : undefined,
+        status ? eq(reports.status, status) : undefined,
+        from ? sql`${reports.createdAt} >= ${from}::date::timestamp at time zone 'Europe/Madrid'` : undefined,
+        to ? sql`${reports.createdAt} < (${to}::date + 1)::timestamp at time zone 'Europe/Madrid'` : undefined,
+      ),
+    );
+  }
+
+  private async query(where: SQL | undefined): Promise<ReportSummary[]> {
     const rows = await this.db
       .select({
         id: reports.id,
@@ -85,14 +133,7 @@ export class ReportsService {
       })
       .from(reports)
       .innerJoin(categories, eq(categories.id, reports.categoryId))
-      .where(
-        and(
-          categoryId ? eq(reports.categoryId, categoryId) : undefined,
-          status ? eq(reports.status, status) : undefined,
-          from ? sql`${reports.createdAt} >= ${from}::date::timestamp at time zone 'Europe/Madrid'` : undefined,
-          to ? sql`${reports.createdAt} < (${to}::date + 1)::timestamp at time zone 'Europe/Madrid'` : undefined,
-        ),
-      )
+      .where(where)
       .orderBy(desc(reports.createdAt))
       .limit(500);
 

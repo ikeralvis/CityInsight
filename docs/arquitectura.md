@@ -54,7 +54,8 @@ Monorepo con pnpm workspaces.
 | reports | Avisos, fotos, estados | HU-01, 02, 04, 07, 08, 11 |
 | priority | Cálculo y corrección | HU-09, 10 |
 | notifications | Correos | HU-03 |
-| datasets | Importación y capas | HU-12 |
+| datasets | Importación y capas | HU-12, 14 |
+| dashboard | Indicadores y alertas | HU-13, 14, 17, 18 |
 
 Regla: un módulo usa otro solo por su servicio público, nunca consultando sus
 tablas. La excepción es `priority`, que lee avisos para contar parecidos.
@@ -81,6 +82,11 @@ erDiagram
 | status_change | report_id, from_status, to_status, user_id, created_at |
 | dataset | name, source_url, license, imported_at |
 | feature | dataset_id, external_id, geometry, properties (JSON) |
+| alert_change | category_id, status, user_id, created_at |
+
+Lo construido difiere en dos puntos: cada capa de datos abiertos es una sola
+fila de `dataset` con su GeoJSON (no hay tabla `feature`), y `manual_priority`
+aún no existe.
 
 `author_id` vacío significa aviso ciudadano.
 
@@ -106,7 +112,8 @@ La API envía por SMTP. En local, a Mailpit. Si el envío falla, el aviso se
 guarda igualmente y se registra el error; en el MVP no se reintenta.
 
 ## Datos abiertos
-Cada fuente tiene un importador que se ejecuta como comando dentro de `api`.
+La API descarga cada fuente cuando se pide y la copia guardada ha caducado
+(tráfico 5 minutos, ruido 30). Si falla, sirve la copia anterior.
 
 | Fuente | Estado |
 |---|---|
