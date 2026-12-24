@@ -15,8 +15,8 @@ Drizzle y Docker Compose. Ver `docs/arquitectura.md`.
 
 ## Comandos
 - `docker compose up -d --build`: levanta todo; portal en http://localhost:3000 y
-  backoffice en http://localhost:3002.
-- `docker compose exec api node dist/cli/create-user.js <email> manager`: crea una
+  backoffice en http://localhost:3002. Correos de prueba: http://localhost:8025.
+- `docker compose exec api node dist/cli/create-user.js <email> admin`: crea una
   cuenta (o cambia su contraseña) y la muestra una vez.
 - `docker compose exec api node dist/cli/seed-demo.js`: avisos simulados.
 - `pnpm install && pnpm build`: instala y compila en local.

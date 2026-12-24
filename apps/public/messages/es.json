@@ -1,5 +1,7 @@
 {
-  "meta": { "title": "CityInsight · Enviar un aviso" },
+  "meta": {
+    "title": "CityInsight · Enviar un aviso"
+  },
   "page": {
     "heading": "Enviar un aviso",
     "demo": "Proyecto de demostración. No es un servicio del Ayuntamiento de Bilbao."
@@ -22,9 +24,18 @@
     "missing": "Revisa estos campos: {fields}",
     "rateLimited": "Has enviado demasiados avisos. Espera un rato antes de enviar otro.",
     "failed": "No se ha podido enviar. Inténtalo de nuevo.",
-    "noCategories": "El servicio no está disponible ahora mismo. Vuelve a intentarlo más tarde."
+    "noCategories": "El servicio no está disponible ahora mismo. Vuelve a intentarlo más tarde.",
+    "photo": "Foto (opcional)",
+    "photoTooBig": "La foto supera los 5 MB.",
+    "email": "Email para avisarte (opcional)"
   },
-  "fields": { "categoryId": "categoría", "description": "descripción", "location": "ubicación" },
+  "fields": {
+    "categoryId": "categoría",
+    "description": "descripción",
+    "location": "ubicación",
+    "email": "email",
+    "photo": "foto"
+  },
   "categories": {
     "safety": "Seguridad",
     "accessibility": "Accesibilidad",

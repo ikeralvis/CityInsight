@@ -5,6 +5,9 @@ async function forward(request: NextRequest, { params }: { params: Promise<{ pat
   const { path } = await params;
   if (path.some((segment) => !/^[a-z0-9-]+$/i.test(segment))) return new Response(null, { status: 404 });
 
+  // A 5 MB photo plus the fields; the API enforces the exact limit.
+  if (Number(request.headers.get('content-length') ?? 0) > 6 * 1024 * 1024) return new Response(null, { status: 413 });
+
   const headers = new Headers();
   for (const name of ['content-type', 'cookie']) {
     const value = request.headers.get(name);
@@ -18,13 +21,15 @@ async function forward(request: NextRequest, { params }: { params: Promise<{ pat
   const response = await fetch(url, {
     method: request.method,
     headers,
-    body: request.method === 'GET' ? undefined : (await request.text()) || undefined,
+    body: request.method === 'GET' ? undefined : await request.arrayBuffer(),
     cache: 'no-store',
   });
 
   const forwarded = new Headers();
-  const contentType = response.headers.get('content-type');
-  if (contentType) forwarded.set('content-type', contentType);
+  for (const name of ['content-type', 'cache-control', 'x-content-type-options']) {
+    const value = response.headers.get(name);
+    if (value) forwarded.set(name, value);
+  }
   for (const cookie of response.headers.getSetCookie()) forwarded.append('set-cookie', cookie);
   return new Response(response.body, { status: response.status, headers: forwarded });
 }

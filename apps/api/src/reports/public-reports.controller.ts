@@ -1,7 +1,8 @@
-import { BadRequestException, Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import { createReportSchema } from '@cityinsight/shared';
 import { Public } from '../auth/access.js';
+import { parseReport, PhotoUpload } from './report-input.js';
 import { ReportsService } from './reports.service.js';
 
 /** Unauthenticated routes: the only ones the public web forwards. */
@@ -17,12 +18,8 @@ export class PublicReportsController {
 
   @Post('reports')
   @UseGuards(ThrottlerGuard)
-  create(@Body() body: unknown) {
-    const parsed = createReportSchema.safeParse(body);
-    if (!parsed.success) {
-      const fields = [...new Set(parsed.error.issues.map((issue) => String(issue.path[0] ?? 'body')))];
-      throw new BadRequestException({ fields });
-    }
-    return this.reports.create(parsed.data);
+  @UseInterceptors(PhotoUpload)
+  create(@Body() body: unknown, @UploadedFile() photo?: Express.Multer.File) {
+    return this.reports.create(parseReport(createReportSchema, body), photo?.buffer);
   }
 }

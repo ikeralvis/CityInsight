@@ -1,6 +1,6 @@
 import { BadRequestException, Body, Controller, Get, HttpCode, Post, Req, Res, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
-import { loginSchema, type SessionUser } from '@cityinsight/shared';
+import { loginSchema, setPasswordSchema, type SessionUser } from '@cityinsight/shared';
 import type { Request, Response } from 'express';
 import { CurrentUser, Public, Roles } from './access.js';
 import { AuthService, SESSION_HOURS } from './auth.service.js';
@@ -30,6 +30,18 @@ export class AuthController {
     if (!session) throw new UnauthorizedException();
     response.cookie(SESSION_COOKIE, session.token, { ...cookieOptions(), maxAge: SESSION_HOURS * 60 * 60 * 1000 });
     return session.user;
+  }
+
+  @Post('set-password')
+  @Public()
+  @HttpCode(204)
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 30, ttl: 15 * 60 * 1000 } })
+  async setPassword(@Body() body: unknown) {
+    const parsed = setPasswordSchema.safeParse(body);
+    if (!parsed.success) throw new BadRequestException({ fields: ['password'] });
+    const done = await this.auth.setPassword(parsed.data.token, parsed.data.password);
+    if (!done) throw new BadRequestException({ fields: ['token'] });
   }
 
   @Post('logout')

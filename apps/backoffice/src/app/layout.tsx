@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
+import 'leaflet/dist/leaflet.css';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('meta');

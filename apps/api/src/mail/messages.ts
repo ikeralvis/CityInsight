@@ -1,0 +1,23 @@
+// Spanish only for now; a second language is another object like this one (RNF-03).
+export const es = {
+  categories: {
+    safety: 'Seguridad',
+    accessibility: 'Accesibilidad',
+    streets: 'Calles y pavimento',
+    lighting: 'Alumbrado',
+    cleaning: 'Limpieza y residuos',
+    noise: 'Ruido',
+    traffic: 'Movilidad y tráfico',
+    green_areas: 'Zonas verdes y parques',
+    other: 'Otros',
+  } as Record<string, string>,
+  // The description is left out on purpose: anyone can type any address in the form.
+  received: (id: string, category: string) => ({
+    subject: 'Hemos recibido tu aviso',
+    text: `Tu aviso de la categoría "${category}" se ha recibido.\nReferencia: ${id}\n\nProyecto de demostración.`,
+  }),
+  invite: (link: string, hours: number) => ({
+    subject: 'Tu cuenta de CityInsight',
+    text: `Elige tu contraseña en este enlace (caduca en ${hours} horas):\n${link}\n`,
+  }),
+};

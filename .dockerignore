@@ -4,3 +4,4 @@
 **/*.tsbuildinfo
 .git
 .env
+**/data

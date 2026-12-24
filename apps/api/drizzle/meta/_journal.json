@@ -29,6 +29,13 @@
       "when": 1798141101110,
       "tag": "0003_accounts",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798141774694,
+      "tag": "0004_photos_mail_workers",
+      "breakpoints": true
     }
   ]
 }

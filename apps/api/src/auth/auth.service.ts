@@ -4,11 +4,12 @@ import { hash, verify } from '@node-rs/argon2';
 import { and, eq, gt, lte, sql } from 'drizzle-orm';
 import { createHash, randomBytes } from 'node:crypto';
 import { DB, type Database } from '../db/db.module.js';
-import { sessions, users } from '../db/schema.js';
+import { passwordTokens, sessions, users } from '../db/schema.js';
 
 export const MAX_FAILED_ATTEMPTS = 5;
 export const LOCK_MINUTES = 15;
 export const SESSION_HOURS = 8;
+export const INVITE_HOURS = 48;
 
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
 
@@ -60,6 +61,33 @@ export class AuthService {
 
   async logout(token: string) {
     await this.db.delete(sessions).where(eq(sessions.tokenHash, sha256(token)));
+  }
+
+  /** Returns a one-use token with which the owner of the account chooses a password. */
+  async createPasswordToken(userId: string) {
+    const token = randomBytes(32).toString('base64url');
+    await this.db.delete(passwordTokens).where(eq(passwordTokens.userId, userId));
+    await this.db.insert(passwordTokens).values({
+      tokenHash: sha256(token),
+      userId,
+      expiresAt: new Date(Date.now() + INVITE_HOURS * 60 * 60 * 1000),
+    });
+    return token;
+  }
+
+  async setPassword(token: string, password: string) {
+    // Deleting first makes the token single-use even under parallel requests.
+    const [used] = await this.db
+      .delete(passwordTokens)
+      .where(and(eq(passwordTokens.tokenHash, sha256(token)), gt(passwordTokens.expiresAt, new Date())))
+      .returning({ userId: passwordTokens.userId });
+    if (!used) return false;
+    await this.db
+      .update(users)
+      .set({ passwordHash: await hash(password), failedAttempts: 0, lockedUntil: null })
+      .where(eq(users.id, used.userId));
+    await this.db.delete(sessions).where(eq(sessions.userId, used.userId));
+    return true;
   }
 
   /** Creates the account, or resets its password and unlocks it. */

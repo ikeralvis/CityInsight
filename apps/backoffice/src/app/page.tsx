@@ -4,6 +4,7 @@ import { REPORT_STATUSES, type Category, type ReportSummary } from '@cityinsight
 import { useFormatter, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { Nav, useSession } from './session';
 
 const NO_FILTERS = { categoryId: '', status: '', from: '', to: '' };
 
@@ -13,6 +14,8 @@ export default function ReportsPage() {
   const categoryName = useTranslations('categories');
   const format = useFormatter();
   const router = useRouter();
+  const urgencyName = useTranslations('urgencies');
+  const user = useSession();
   const [categories, setCategories] = useState<Category[]>([]);
   const [filters, setFilters] = useState(NO_FILTERS);
   const [reports, setReports] = useState<ReportSummary[] | null>(null);
@@ -41,18 +44,18 @@ export default function ReportsPage() {
     return () => abort.abort();
   }, [filters, router]);
 
-  async function logout() {
-    await fetch('/api/auth/logout', { method: 'POST' });
-    router.replace('/login');
-  }
+  // Workers cannot see reports: their home is the form.
+  useEffect(() => {
+    if (user?.role === 'worker') router.replace('/new');
+  }, [user, router]);
 
   const set = (name: keyof typeof NO_FILTERS) => (event: { target: { value: string } }) =>
     setFilters((current) => ({ ...current, [name]: event.target.value }));
 
   return (
     <main style={{ padding: 16 }}>
+      <Nav user={user} />
       <h1>{t('heading')}</h1>
-      <button type="button" onClick={logout}>{t('logout')}</button>
       {error ? (
         <p role="alert">{t(error)}</p>
       ) : (
@@ -106,6 +109,18 @@ export default function ReportsPage() {
                       <td>
                         {r.isSimulated && <strong>[{t('simulated')}] </strong>}
                         {r.description}
+                        {r.fromWorker && (
+                          <div>
+                            <em>{t('worker')}</em>
+                            {r.observedUrgency && ` · ${t('urgency', { value: urgencyName(r.observedUrgency) })}`}
+                            {r.actionTaken && ` · ${t('actionTaken', { value: r.actionTaken })}`}
+                          </div>
+                        )}
+                        {r.hasPhoto && (
+                          <div>
+                            <a href={`/api/reports/${r.id}/photo`} target="_blank" rel="noreferrer">{t('photo')}</a>
+                          </div>
+                        )}
                       </td>
                       <td>{r.location.lat.toFixed(5)}, {r.location.lng.toFixed(5)}</td>
                       <td>{statusName(r.status)}</td>

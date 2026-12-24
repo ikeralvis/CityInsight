@@ -3,14 +3,14 @@
 import { createReportSchema, DESCRIPTION_MAX_LENGTH, type Category, type CreatedReport } from '@cityinsight/shared';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState, type FormEvent } from 'react';
-import { LocationPicker, type Point } from './location-picker';
+import { LocationPicker, PhotoInput, reportRequest, type Point } from '@cityinsight/ui';
 
 type Result =
   | { kind: 'sent'; id: string }
   | { kind: 'missing'; fields: string[] }
   | { kind: 'rateLimited' | 'failed' };
 
-const FIELDS = ['categoryId', 'description', 'location'] as const;
+const FIELDS = ['categoryId', 'description', 'location', 'email', 'photo'] as const;
 
 export function ReportForm() {
   const t = useTranslations('form');
@@ -21,6 +21,8 @@ export function ReportForm() {
   const [categoryId, setCategoryId] = useState('');
   const [description, setDescription] = useState('');
   const [location, setLocation] = useState<Point | null>(null);
+  const [email, setEmail] = useState('');
+  const [photo, setPhoto] = useState<File | null>(null);
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
 
@@ -39,6 +41,7 @@ export function ReportForm() {
       categoryId: categoryId ? Number(categoryId) : undefined,
       description,
       location: location ?? undefined,
+      email: email.trim() || undefined,
     });
     if (!report.success) {
       const fields = [...new Set(report.error.issues.map((i) => String(i.path[0])))];
@@ -48,13 +51,10 @@ export function ReportForm() {
     setSending(true);
     setResult(null);
     try {
-      const res = await fetch('/api/public/reports', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(report.data),
-      });
+      const res = await fetch('/api/public/reports', reportRequest(report.data, photo));
       if (res.status === 201) setResult({ kind: 'sent', id: ((await res.json()) as CreatedReport).id });
       else if (res.status === 429) setResult({ kind: 'rateLimited' });
+      else if (res.status === 413) setResult({ kind: 'missing', fields: ['photo'] });
       else if (res.status === 400) setResult({ kind: 'missing', fields: ((await res.json()) as { fields?: string[] }).fields ?? [] });
       else setResult({ kind: 'failed' });
     } catch {
@@ -68,6 +68,8 @@ export function ReportForm() {
     setCategoryId('');
     setDescription('');
     setLocation(null);
+    setEmail('');
+    setPhoto(null);
     setResult(null);
   }
 
@@ -108,6 +110,12 @@ export function ReportForm() {
         />
       </p>
       <LocationPicker value={location} onChange={setLocation} />
+      <PhotoInput onChange={setPhoto} />
+      <p>
+        <label htmlFor="email">{t('email')}</label>
+        <br />
+        <input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+      </p>
       {result?.kind === 'missing' && (
         <p role="alert">
           {t('missing', { fields: FIELDS.filter((f) => result.fields.includes(f)).map((f) => fieldName(f)).join(', ') })}

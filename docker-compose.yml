@@ -25,6 +25,13 @@ services:
       REPORT_RATE_LIMIT: ${REPORT_RATE_LIMIT:-5}
       # Local HTTP only. Remove it behind HTTPS so the session cookie is Secure.
       COOKIE_SECURE: "false"
+      PHOTOS_DIR: /data/photos
+      SMTP_HOST: mail
+      SMTP_PORT: "1025"
+      # Used in the invitation links.
+      BACKOFFICE_URL: http://localhost:3002
+    volumes:
+      - photos:/data/photos
     depends_on:
       db:
         condition: service_healthy
@@ -51,5 +58,12 @@ services:
     depends_on:
       - api
 
+  # Test mailbox: nothing leaves this machine (RNF-10). Inbox on http://localhost:8025.
+  mail:
+    image: axllent/mailpit
+    ports:
+      - "127.0.0.1:8025:8025"
+
 volumes:
   db-data:
+  photos:

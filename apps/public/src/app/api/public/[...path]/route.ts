@@ -6,6 +6,9 @@ async function forward(request: NextRequest, { params }: { params: Promise<{ pat
   const { path } = await params;
   if (path.some((segment) => !/^[a-z0-9-]+$/i.test(segment))) return new Response(null, { status: 404 });
 
+  // A 5 MB photo plus the fields; the API enforces the exact limit.
+  if (Number(request.headers.get('content-length') ?? 0) > 6 * 1024 * 1024) return new Response(null, { status: 413 });
+
   const headers = new Headers({ 'content-type': request.headers.get('content-type') ?? 'application/json' });
   // Next sets this from the socket when absent. A production deployment needs a
   // reverse proxy that overwrites it, otherwise clients can spoof their IP.
@@ -15,7 +18,7 @@ async function forward(request: NextRequest, { params }: { params: Promise<{ pat
   const response = await fetch(`${process.env.API_URL ?? 'http://localhost:3001'}/api/public/${path.join('/')}`, {
     method: request.method,
     headers,
-    body: request.method === 'GET' ? undefined : await request.text(),
+    body: request.method === 'GET' ? undefined : await request.arrayBuffer(),
     cache: 'no-store',
   });
   return new Response(response.body, {

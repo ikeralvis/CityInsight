@@ -2,7 +2,9 @@ import { Module } from '@nestjs/common';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from './auth/auth.module.js';
 import { DbModule } from './db/db.module.js';
+import { MailModule } from './mail/mail.module.js';
 import { ReportsModule } from './reports/reports.module.js';
+import { UsersModule } from './users/users.module.js';
 
 const ONE_HOUR_MS = 60 * 60 * 1000;
 
@@ -14,6 +16,8 @@ const ONE_HOUR_MS = 60 * 60 * 1000;
     DbModule,
     AuthModule,
     ReportsModule,
+    MailModule,
+    UsersModule,
   ],
 })
 export class AppModule {}

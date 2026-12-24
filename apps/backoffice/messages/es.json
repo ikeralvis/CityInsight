@@ -1,5 +1,7 @@
 {
-  "meta": { "title": "CityInsight · Backoffice" },
+  "meta": {
+    "title": "CityInsight · Backoffice"
+  },
   "login": {
     "heading": "Acceso del personal",
     "email": "Email",
@@ -11,7 +13,6 @@
   },
   "reports": {
     "heading": "Avisos",
-    "logout": "Cerrar sesión",
     "category": "Categoría",
     "status": "Estado",
     "from": "Desde",
@@ -23,7 +24,11 @@
     "simulated": "Simulado",
     "count": "{count, plural, =0 {Ningún aviso} one {# aviso} other {# avisos}}",
     "forbidden": "Tu cuenta no tiene permiso para ver los avisos.",
-    "failed": "No se han podido cargar los avisos."
+    "failed": "No se han podido cargar los avisos.",
+    "worker": "Trabajador",
+    "urgency": "Urgencia: {value}",
+    "actionTaken": "Hecho: {value}",
+    "photo": "Ver foto"
   },
   "statuses": {
     "received": "Recibido",
@@ -42,5 +47,79 @@
     "traffic": "Movilidad y tráfico",
     "green_areas": "Zonas verdes y parques",
     "other": "Otros"
+  },
+  "form": {
+    "category": "Categoría",
+    "chooseCategory": "Elige una categoría",
+    "description": "Qué ocurre",
+    "location": "Dónde ocurre",
+    "locationHelp": "Toca el mapa para marcar el punto, o mueve el mapa y usa el botón del centro.",
+    "useGps": "Usar mi ubicación",
+    "useCenter": "Marcar el centro del mapa",
+    "selected": "Punto marcado: {lat}, {lng}",
+    "noPoint": "Aún no has marcado ningún punto.",
+    "gpsError": "No se ha podido obtener tu ubicación. Marca el punto en el mapa.",
+    "submit": "Enviar aviso",
+    "sending": "Enviando…",
+    "another": "Enviar otro aviso",
+    "missing": "Revisa estos campos: {fields}",
+    "failed": "No se ha podido enviar. Inténtalo de nuevo.",
+    "photo": "Foto (opcional)",
+    "photoTooBig": "La foto supera los 5 MB.",
+    "heading": "Nuevo aviso",
+    "urgency": "Urgencia observada",
+    "chooseUrgency": "Elige la urgencia",
+    "actionTaken": "Actuación ya realizada (opcional)",
+    "sent": "Aviso guardado. Referencia: {id}"
+  },
+  "fields": {
+    "categoryId": "categoría",
+    "description": "descripción",
+    "location": "ubicación",
+    "email": "email",
+    "photo": "foto",
+    "observedUrgency": "urgencia",
+    "actionTaken": "actuación"
+  },
+  "urgencies": {
+    "low": "Baja",
+    "medium": "Media",
+    "high": "Alta"
+  },
+  "nav": {
+    "reports": "Avisos",
+    "newReport": "Nuevo aviso",
+    "users": "Cuentas",
+    "logout": "Cerrar sesión"
+  },
+  "users": {
+    "heading": "Cuentas",
+    "email": "Email",
+    "role": "Rol",
+    "state": "Estado",
+    "active": "Activa",
+    "inactive": "De baja",
+    "invite": "Invitar",
+    "invited": "Invitación enviada a {email}.",
+    "notMailed": "Cuenta creada, pero no se pudo enviar el correo. Dala de baja y reactívala para reenviarlo.",
+    "exists": "Ya hay una cuenta activa con ese email.",
+    "deactivate": "Dar de baja",
+    "reinvite": "Reactivar",
+    "failed": "No se ha podido completar la operación."
+  },
+  "roles": {
+    "worker": "Trabajador",
+    "manager": "Gestor",
+    "admin": "Administrador"
+  },
+  "password": {
+    "heading": "Elige tu contraseña",
+    "password": "Contraseña (mínimo 10 caracteres)",
+    "submit": "Guardar",
+    "done": "Contraseña guardada.",
+    "login": "Ir a iniciar sesión",
+    "invalid": "El enlace no es válido o ha caducado. Pide otra invitación.",
+    "short": "La contraseña es demasiado corta.",
+    "failed": "No se ha podido guardar. Inténtalo de nuevo."
   }
 }
