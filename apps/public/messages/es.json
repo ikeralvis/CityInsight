@@ -87,6 +87,17 @@
         "title": "Te enteras",
         "text": "Si dejas tu email, te avisamos cada vez que cambie su estado."
       }
+    },
+    "pick": "Toca lo que no funciona y cuéntanoslo",
+    "figures": {
+      "ongoing": "{count, plural, one {actuación en marcha} other {actuaciones en marcha}}",
+      "done": "{count, plural, one {problema resuelto} other {problemas resueltos}}",
+      "simulated": "Incluye ejemplos simulados."
+    },
+    "yours": {
+      "title": "Sigue tus avisos",
+      "text": "Si dejas tu correo al avisar, podrás ver en qué estado está cada uno. Sin registro ni contraseña: te enviamos un enlace.",
+      "link": "Ver mis avisos"
     }
   },
   "actions": {

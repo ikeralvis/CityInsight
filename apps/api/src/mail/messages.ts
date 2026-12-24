@@ -1,3 +1,5 @@
+import type { Content } from './template.js';
+
 // Spanish only for now; a second language is another object like this one (RNF-03).
 export const es = {
   categories: {
@@ -12,9 +14,11 @@ export const es = {
     other: 'Otros',
   } as Record<string, string>,
   // The description is left out on purpose: anyone can type any address in the form.
-  received: (id: string, category: string) => ({
+  received: (id: string, category: string, url: string): Content => ({
     subject: 'Hemos recibido tu aviso',
-    text: `Tu aviso de la categoría "${category}" se ha recibido.\nReferencia: ${id}\n\nProyecto de demostración.`,
+    title: 'Hemos recibido tu aviso',
+    paragraphs: [`Tu aviso de la categoría "${category}" ya está registrado. El personal municipal lo revisará.`, `Referencia: ${id}`],
+    button: { label: 'Ver mis avisos', url },
   }),
   statuses: {
     received: 'recibido',
@@ -23,16 +27,22 @@ export const es = {
     resolved: 'resuelto',
     discarded: 'descartado',
   } as Record<string, string>,
-  statusChanged: (id: string, status: string) => ({
+  statusChanged: (id: string, status: string, url: string): Content => ({
     subject: 'Tu aviso ha cambiado de estado',
-    text: `Tu aviso con referencia ${id} está ahora "${status}".\n\nProyecto de demostración.`,
+    title: `Tu aviso está ahora "${status}"`,
+    paragraphs: [`Referencia: ${id}`],
+    button: { label: 'Ver el detalle', url },
   }),
-  accessLink: (link: string, minutes: number) => ({
+  accessLink: (url: string, minutes: number): Content => ({
     subject: 'Tu enlace para ver tus avisos',
-    text: `Entra en este enlace para ver tus avisos (caduca en ${minutes} minutos y sirve una vez):\n${link}\n\nSi no lo has pedido, ignora este correo.\n\nProyecto de demostración.`,
+    title: 'Entra a ver tus avisos',
+    paragraphs: [`El enlace caduca en ${minutes} minutos y sirve una sola vez.`, 'Si no lo has pedido, ignora este correo.'],
+    button: { label: 'Ver mis avisos', url },
   }),
-  invite: (link: string, hours: number) => ({
+  invite: (url: string, hours: number): Content => ({
     subject: 'Tu cuenta de CityInsight',
-    text: `Elige tu contraseña en este enlace (caduca en ${hours} horas):\n${link}\n`,
+    title: 'Elige tu contraseña',
+    paragraphs: [`Se ha creado una cuenta del panel para ti. El enlace caduca en ${hours} horas.`],
+    button: { label: 'Elegir contraseña', url },
   }),
 };

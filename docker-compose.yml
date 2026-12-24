@@ -31,6 +31,7 @@ services:
       # Used in the invitation links.
       BACKOFFICE_URL: http://localhost:3002
       PUBLIC_URL: http://localhost:3000
+      BRAND_COLOR: ${BRAND_COLOR:-}
     volumes:
       - photos:/data/photos
     depends_on:

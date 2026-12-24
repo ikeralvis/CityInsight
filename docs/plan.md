@@ -21,7 +21,7 @@ Lo común vive en `packages/shared` (reglas y tipos) y `packages/ui` (diseño).
 | 3. Vigilar y gestionar | Portal accesible | Design system, inicio, alertas, mapa, estados | HU-11, 13, 14, 17, 18 | Hecha |
 | 4. Portal completo | Inicio y bienvenida, actuaciones en marcha | Publicar cada actuación | HU-16 | Hecha |
 | 5. Cuentas de ciudadano | Acceso y mis avisos | | HU-15 | Hecha |
-| 6. Analizar | Informes públicos | Barrios, prioridad, informes | HU-07, 09, 10, 12 | En curso: hechas 09, 10 y 12 |
+| 6. Analizar | Informes públicos | Analítica, prioridad, barrios | HU-07, 09, 10, 12, 19 a 23 | En curso: faltan HU-07 y los informes públicos |
 | 7. Publicar | | | Proxy, HTTPS, CI, pruebas de extremo a extremo, plazos de conservación | Pendiente |
 | MVP 2 | Chatbot | Propuestas de mejora | IA (ADR 0005) | Aplazado |
 
@@ -30,6 +30,11 @@ Lo común vive en `packages/shared` (reglas y tipos) y `packages/ui` (diseño).
   trae).
 
 ## Pendiente conocido
+- Correo: cada dirección recibe como máximo 5 correos por hora desde el
+  formulario público. Antes de publicar hacen falta además el proxy y un
+  CAPTCHA.
+- Los informes públicos no tienen historia: falta decidir qué cifras se publican.
+- La analítica de un año compara con un periodo casi sin datos simulados.
 - El ciudadano no puede borrar sus datos y no hay plazo de conservación del
   correo (fase 7).
 - El límite de envíos y de intentos se salta falseando `X-Forwarded-For`. Hay

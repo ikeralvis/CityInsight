@@ -5,8 +5,9 @@ import Link from 'next/link';
 export type Section = 'home' | 'report' | 'actions' | 'mine';
 
 /** Header, coloured band and footer shared by the public pages. */
-export async function Site({ current, band, children }: { current: Section; band: React.ReactNode; children: React.ReactNode }) {
+export async function Site({ current, band, wide = false, children }: { current: Section; band: React.ReactNode; wide?: boolean; children: React.ReactNode }) {
   const t = await getTranslations('site');
+  const width = wide ? 'max-w-4xl' : 'max-w-2xl';
   const links = [
     { key: 'home', href: '/' },
     { key: 'report', href: '/aviso' },
@@ -20,7 +21,7 @@ export async function Site({ current, band, children }: { current: Section; band
         {t('skip')}
       </a>
       <header className="bg-primary px-4 pt-4 pb-24 text-white sm:pb-28">
-        <div className="mx-auto flex max-w-2xl flex-col gap-8">
+        <div className={cn('mx-auto flex flex-col gap-8', width)}>
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
             <p className="font-display text-lg font-semibold">CityInsight</p>
             <nav aria-label={t('menu')} className="-mx-2 flex flex-wrap text-sm">
@@ -39,10 +40,10 @@ export async function Site({ current, band, children }: { current: Section; band
           {band}
         </div>
       </header>
-      <main id="content" tabIndex={-1} className="relative mx-auto -mt-16 flex w-full max-w-2xl flex-col gap-10 px-3 sm:-mt-20">
+      <main id="content" tabIndex={-1} className={cn('relative mx-auto -mt-16 flex w-full flex-col gap-14 px-3 sm:-mt-20', width)}>
         {children}
       </main>
-      <footer className="mx-auto max-w-2xl px-4 py-10 text-sm leading-6 text-muted">
+      <footer className={cn('mx-auto px-4 py-10 text-sm leading-6 text-muted', width)}>
         <p>{t('emergency')}</p>
         <p>{t('demo')}</p>
       </footer>

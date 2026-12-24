@@ -58,7 +58,12 @@ export function ReportForm() {
     fetch('/api/public/categories')
       .then(async (res) => {
         if (!res.ok) throw new Error();
-        setCategories((await res.json()) as Category[]);
+        const list = (await res.json()) as Category[];
+        setCategories(list);
+        // The home page links here with the kind of problem already chosen.
+        const wanted = new URLSearchParams(window.location.search).get('categoria');
+        const found = list.find((c) => c.slug === wanted);
+        if (found) setCategoryId(String(found.id));
       })
       .catch(() => setUnavailable(true));
   }, []);

@@ -17,3 +17,15 @@ body {
     transition: none !important;
   }
 }
+
+/* The broken street light: it flickers once when the page opens. */
+@media (prefers-reduced-motion: no-preference) {
+  .lamp {
+    animation: flicker 1.8s linear 0.6s 1;
+  }
+}
+
+@keyframes flicker {
+  0%, 30%, 40%, 62%, 100% { visibility: visible; }
+  31%, 39%, 63%, 74% { visibility: hidden; }
+}

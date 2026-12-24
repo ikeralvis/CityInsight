@@ -9,5 +9,5 @@ process.env.DATABASE_URL ??= `postgres://cityinsight:${process.env.POSTGRES_PASS
 
 export default defineConfig({
   // One file at a time: they share the database and its migrations.
-  test: { globals: true, include: ['test/**/*.e2e-spec.ts'], fileParallelism: false },
+  test: { globals: true, include: ['test/**/*.e2e-spec.ts', 'test/**/*.spec.ts'], fileParallelism: false },
 });
